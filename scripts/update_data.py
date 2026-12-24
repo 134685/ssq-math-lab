@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from fetch_ssq import DATA_DIR, ROOT, fetch_raw, parse_one, write_history
+from fetch_ssq import DATA_DIR, ROOT, fetch_rows, write_history
 
 
 def load_existing():
@@ -35,17 +35,19 @@ def main():
     existing = load_existing()
     print(f"      本地已有 {len(existing)} 期")
 
-    print("[2/3] 抓取中国福彩网最新开奖…")
-    raw = fetch_raw()
-    fetched = sorted((parse_one(x) for x in raw), key=lambda r: r["code"])
-    print(f"      抓取到 {len(fetched)} 期")
+    print("[2/3] 抓取最新开奖（官方接口优先，备用源兜底）…")
+    source, fetched = fetch_rows()
+    print(f"      数据源：{source}，抓取到 {len(fetched)} 期")
 
     merged = {r["code"]: r for r in existing}
     new_codes = []
     for r in fetched:
         if r["code"] not in merged:
             new_codes.append(r["code"])
-        merged[r["code"]] = r
+            merged[r["code"]] = r
+        elif source == "cwl.gov.cn":
+            # 官方接口字段完整，可覆盖旧记录；500 网备用源字段较少，只补新期、不覆盖旧期
+            merged[r["code"]] = r
     rows = sorted(merged.values(), key=lambda r: r["code"])
     existing_rows = sorted(existing, key=lambda r: r["code"])
 

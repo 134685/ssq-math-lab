@@ -9,6 +9,7 @@
 用法：
   python scripts/fetch_ssq.py
 """
+import html
 import json
 import re
 import sys
@@ -19,11 +20,16 @@ from pathlib import Path
 
 API = ("https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice"
        "?name=ssq&pageNo=1&pageSize=100")
+API_500 = "https://datachart.500.com/ssq/history/newinc/history.php?limit=30"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/120.0 Safari/537.36",
     "Referer": "https://www.cwl.gov.cn/ygkj/wqkjgg/ssq/",
     "Accept": "application/json, text/plain, */*",
+}
+HEADERS_500 = {
+    "User-Agent": HEADERS["User-Agent"],
+    "Referer": "https://datachart.500.com/ssq/history/history.shtml",
 }
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,6 +52,77 @@ def fetch_raw():
                 print(f"抓取失败（第 {attempt}/3 次）：{exc}，3 秒后重试…")
                 time.sleep(3)
     raise RuntimeError(f"抓取中国福彩网失败：{last_err}")
+
+
+def fetch_500_text():
+    """备用源：500 网历史开奖页（最近 30 期，适合给增量更新兜底）。"""
+    last_err = None
+    for attempt in range(1, 4):
+        try:
+            req = urllib.request.Request(API_500, headers=HEADERS_500)
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                return resp.read().decode("gb18030", errors="replace")
+        except Exception as exc:
+            last_err = exc
+            if attempt < 3:
+                print(f"备用源抓取失败（第 {attempt}/3 次）：{exc}，3 秒后重试…")
+                time.sleep(3)
+    raise RuntimeError(f"抓取 500 网备用源失败：{last_err}")
+
+
+def parse_500_rows(text):
+    """解析 500 网历史开奖页为与官方接口同结构的数据行。
+
+    页面列：期号(5位) / 红球×6 / 蓝球 / 空列 / 奖池 / 一等奖注数奖金 /
+    二等奖注数奖金 / 销量 / 开奖日期；只含一、二等奖明细，福运奖记 0。
+    """
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    trs = re.findall(r'<tr[^>]*class="t_tr1"[^>]*>(.*?)</tr>', text, re.S)
+    rows = []
+    for tr in trs:
+        cells = []
+        for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S):
+            v = re.sub(r"<[^>]+>", "", c)
+            cells.append(html.unescape(v).replace("\xa0", " ").strip())
+        if len(cells) < 16 or not re.fullmatch(r"\d{5}", cells[0]):
+            continue
+        code = "20" + cells[0]  # 26148 -> 2026148
+        reds = sorted(int(cells[i]) for i in range(1, 7))
+        prizes = []
+        first_n, first_m = int(cells[10] or 0), to_money(cells[11])
+        second_n, second_m = int(cells[12] or 0), to_money(cells[13])
+        if first_n or first_m:
+            prizes.append([1, first_n, first_m])
+        if second_n or second_m:
+            prizes.append([2, second_n, second_m])
+        rows.append({
+            "code": code,
+            "date": cells[15],
+            "red": reds,
+            "blue": int(cells[7]),
+            "sales": to_money(cells[14]),
+            "pool": to_money(cells[9]),
+            "prizes": prizes,
+            "fyj": [0, 0],
+        })
+    return rows
+
+
+def fetch_rows():
+    """优先官方接口；若被拦截（例如 GitHub Actions 海外 IP 返回 403），改用 500 网备用源。"""
+    try:
+        raw = fetch_raw()
+        return "cwl.gov.cn", sorted((parse_one(x) for x in raw), key=lambda r: r["code"])
+    except Exception as exc:
+        print(f"官方接口不可用：{exc}")
+        print("切换备用源：500 网历史开奖页…")
+
+    text = fetch_500_text()
+    rows = sorted(parse_500_rows(text), key=lambda r: r["code"])
+    if not rows:
+        raise RuntimeError("备用源 500 网未解析到有效开奖数据")
+    print(f"备用源返回 {len(rows)} 期（{rows[0]['code']}~{rows[-1]['code']}）")
+    return "500.com", rows
 
 
 def to_money(v):
@@ -142,8 +219,7 @@ def write_history(rows):
 
 
 def main():
-    raw = fetch_raw()
-    rows = sorted((parse_one(x) for x in raw), key=lambda r: r["code"])
+    source, rows = fetch_rows()
     write_history(rows)
 
 

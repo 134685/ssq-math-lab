@@ -58,8 +58,10 @@ jobs:
         with:
           name: update-log
           path: update.log
+          retention-days: 7
 
       - name: Commit data changes if any
+        if: steps.update.outputs.exit_code == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -90,3 +92,9 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Mark run failed if data update failed
+        if: steps.update.outputs.exit_code != '0'
+        run: |
+          echo "Data update exited with code ${{ steps.update.outputs.exit_code }} (Pages was still deployed with existing data)."
+          exit 1
