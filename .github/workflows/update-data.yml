@@ -37,7 +37,27 @@ jobs:
           python-version: "3.11"
 
       - name: Update data and rebuild single-file board
-        run: python scripts/update_data.py
+        id: update
+        shell: bash
+        run: |
+          set +e
+          python scripts/update_data.py > update.log 2>&1
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          cat update.log
+          {
+            echo "### 数据更新结果（exit $code）"
+            echo '```text'
+            cat update.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Upload update log
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-log
+          path: update.log
 
       - name: Commit data changes if any
         run: |
