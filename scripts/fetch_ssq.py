@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import urllib.request
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -30,12 +31,21 @@ DATA_DIR = ROOT / "data"
 
 
 def fetch_raw():
-    req = urllib.request.Request(API, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=40) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
-    if payload.get("state") != 0:
-        raise RuntimeError(f"接口返回异常: {payload.get('message')}")
-    return payload["result"]
+    last_err = None
+    for attempt in range(1, 4):
+        try:
+            req = urllib.request.Request(API, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+            if payload.get("state") != 0:
+                raise RuntimeError(f"接口返回异常: {payload.get('message')}")
+            return payload["result"]
+        except Exception as exc:
+            last_err = exc
+            if attempt < 3:
+                print(f"抓取失败（第 {attempt}/3 次）：{exc}，3 秒后重试…")
+                time.sleep(3)
+    raise RuntimeError(f"抓取中国福彩网失败：{last_err}")
 
 
 def to_money(v):
@@ -93,10 +103,9 @@ def validate(rows):
     return errs
 
 
-def main():
-    raw = fetch_raw()
-    rows = [parse_one(x) for x in raw]
-    rows.sort(key=lambda r: r["code"])
+def write_history(rows):
+    """校验并写出 ssq_history.json / ssq_data.js（rows 需按期号升序）。"""
+    rows = sorted(rows, key=lambda r: r["code"])
     errs = validate(rows)
     if errs:
         print("数据校验发现问题：")
@@ -129,6 +138,13 @@ def main():
     print(f"    最新一期：红 {rows[-1]['red']} 蓝 {rows[-1]['blue']}  销量 {rows[-1]['sales']:,}  奖池 {rows[-1]['pool']:,}")
     print(f"    写出：{DATA_DIR / 'ssq_history.json'}")
     print(f"    写出：{DATA_DIR / 'ssq_data.js'}")
+    return hist
+
+
+def main():
+    raw = fetch_raw()
+    rows = sorted((parse_one(x) for x in raw), key=lambda r: r["code"])
+    write_history(rows)
 
 
 if __name__ == "__main__":

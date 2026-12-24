@@ -1,0 +1,72 @@
+name: Update SSQ data and deploy Pages
+
+on:
+  schedule:
+    # 双色球通常在周二、周四、周日晚上开奖；北京时间 21:40 / 22:40 各试一次（UTC 13:40 / 14:40）
+    - cron: "40 13,14 * * 0,2,4"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/update-data.yml"
+      - "scripts/update_data.py"
+      - "scripts/fetch_ssq.py"
+      - "index.html"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Update data and rebuild single-file board
+        run: python scripts/update_data.py
+
+      - name: Commit data changes if any
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ssq_history.json data/ssq_data.js "双色球数学实验室.html"
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore: auto-update SSQ draw data"
+            git push
+          fi
+
+      - name: Prepare Pages site
+        run: |
+          mkdir -p _site
+          cp index.html "双色球数学实验室.html" _site/
+          cp -r assets data _site/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
