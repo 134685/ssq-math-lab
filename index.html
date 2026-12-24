@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双色球 · 数学实验室</title>
+<style>
+:root{
+  --bg:#f1f4f9; --bg2:#e8edf6; --card:#ffffff; --card2:#f7f9fc;
+  --text:#0f172a; --sub:#5d6b80; --line:#e3e8f0; --line2:#eef2f7;
+  --red:#d92d3a; --red-soft:#fdecee; --blue:#2563eb; --blue-soft:#e9f0fe;
+  --gold:#d97706; --gold-soft:#fef3e2; --green:#059669; --green-soft:#e6f6f0;
+  --purple:#7c3aed;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 26px -16px rgba(15,23,42,.25);
+  --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#0a101d; --bg2:#0e1626; --card:#131b2c; --card2:#182238;
+  --text:#e7edf8; --sub:#93a2ba; --line:#22304a; --line2:#1a2740;
+  --red:#ff5a66; --red-soft:#3a1a21; --blue:#6aa5ff; --blue-soft:#16274a;
+  --gold:#fbbf24; --gold-soft:#3a2c10; --green:#34d399; --green-soft:#123329;
+  --purple:#a78bfa;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 14px 30px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1100px 500px at 8% -10%, rgba(217,45,58,.10), transparent 60%),
+    radial-gradient(900px 460px at 96% -6%, rgba(37,99,235,.10), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg2) 60%, var(--bg));
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#e5484d,#c2182b 55%,#f59e0b);color:#fff;font-weight:800;font-size:22px;
+  box-shadow:0 8px 18px -6px rgba(217,45,58,.55)}
+.brand h1{margin:0;font-size:21px;letter-spacing:.3px}
+.brand .sub{margin:3px 0 0;color:var(--sub);font-size:12.5px}
+.top-right{display:flex;align-items:center;gap:10px}
+.pill{font-size:12px;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:8px 14px;font-size:13px;transition:all .15s;font-family:inherit}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.btn.primary{background:linear-gradient(135deg,#e5484d,#c2182b);color:#fff;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:10px 0;margin-bottom:16px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs button{white-space:nowrap;cursor:pointer;border:none;background:transparent;color:var(--sub);
+  font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;font-family:inherit}
+nav.tabs button:hover{color:var(--text);background:var(--card)}
+nav.tabs button.active{background:var(--text);color:var(--bg);box-shadow:var(--shadow)}
+main{padding-bottom:30px}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fade .22s ease}
+/* 只做轻微上移，不动 opacity：个别内嵌 WebView 会把动画冻结在 t=0，若从 opacity:0 开始会导致整块内容看不见 */
+@keyframes fade{from{transform:translateY(4px)}to{transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow);min-width:0}
+.kpi .k{font-size:12px;color:var(--sub);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.3px;word-break:break-all}
+.kpi .s{font-size:11.5px;color:var(--sub);margin-top:5px;font-variant-numeric:tabular-nums}
+.kpi.red .v{color:var(--red)} .kpi.blue .v{color:var(--blue)} .kpi.gold .v{color:var(--gold)}
+.kpi.green .v{color:var(--green)}
+/* 公式左侧项（如 χ²）字形带下伸部且上标抬高，默认基线对齐时会显得偏低；整体上移一点，让左右两端在同一水平中线上 */
+.fx{display:inline-block;position:relative;top:-.2em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 16px;box-shadow:var(--shadow);margin-bottom:16px;min-width:0}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.card h3{margin:0;font-size:15px;font-weight:700;letter-spacing:.2px}
+.hint{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:16px}
+.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+.chart{width:100%}
+.balls-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.ball{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 -3px 5px rgba(0,0,0,.22), 0 3px 6px rgba(0,0,0,.12)}
+.ball.red{background:radial-gradient(circle at 35% 28%,#ff8189,#d92d3a 62%,#a8141f)}
+.ball.blue{background:radial-gradient(circle at 35% 28%,#7fb0ff,#2563eb 62%,#1a45a8)}
+.ball.sm{width:28px;height:28px;font-size:12px}
+.ball.ghost{background:var(--card2);color:var(--sub);box-shadow:none;border:1px dashed var(--line);font-size:11px;font-weight:600;border-radius:10px;width:auto;padding:0 10px;height:28px}
+.table-wrap{overflow-x:auto}
+.recent-wrap{max-height:548px;overflow:auto}
+.recent-wrap table.tbl th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+table.tbl td .ball{margin:1px 2px 1px 0}
+.latest-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:700;color:var(--red);background:var(--red-soft);vertical-align:1px}
+.card-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;align-self:center}
+.seg.sm button{padding:4px 10px;font-size:12px}
+.trend-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.trend-scroll::-webkit-scrollbar{height:8px}
+.trend-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.trend-scroll::-webkit-scrollbar-track{background:transparent}
+.field.sm select{height:32px;min-width:122px;padding:0 28px 0 10px;font-size:12.5px;background-position:right 9px center}
+/* 表头 / 标题悬浮说明 */
+[data-tip]{cursor:help}
+th[data-tip]{text-decoration:underline dotted rgba(120,135,155,.65);text-underline-offset:3px}
+h3[data-tip]::after{content:'?';display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:6px;border-radius:50%;font-size:10px;font-weight:700;color:var(--sub);border:1px solid var(--line);vertical-align:2px}
+#tipBox{position:fixed;z-index:9999;left:0;top:0;max-width:340px;padding:10px 12px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:0 12px 32px -12px rgba(15,23,42,.5),0 2px 6px rgba(15,23,42,.08);font-size:12.5px;line-height:1.7;pointer-events:none;opacity:0;visibility:hidden}
+#tipBox.show{visibility:visible}
+#tipBox b{display:block;font-size:12.5px;font-weight:700;margin-bottom:3px;color:var(--text)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.tbl th{color:var(--sub);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}
+table.tbl td{padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl tbody tr:hover{background:var(--card2)}
+/* 数字列统一：表头与单元格都水平居中，同列数据沿列中线对齐（含表头） */
+table.tbl .num{text-align:center}
+table.tbl th.num{text-align:center}
+table.tbl .ctr{text-align:center}
+table.tbl th.ctr{text-align:center}
+/* 可排序表头：点击 / 回车按该列升序、降序切换 */
+table.tbl th.sortable{cursor:pointer;-webkit-user-select:none;user-select:none}
+table.tbl th.sortable:hover{color:var(--text)}
+table.tbl th.sortable::after{content:'↕';margin-left:4px;font-size:10px;opacity:.4}
+table.tbl th.sortable.active{color:var(--text)}
+table.tbl th.sortable.active::after{opacity:1;color:var(--red)}
+table.tbl th.sortable.active[data-dir="asc"]::after{content:'▲'}
+table.tbl th.sortable.active[data-dir="desc"]::after{content:'▼'}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 6px;border-radius:8px;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.badge.red{background:var(--red-soft);color:var(--red)}
+.badge.blue{background:var(--blue-soft);color:var(--blue)}
+.callout{border-radius:14px;padding:15px 18px;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--blue);font-size:13.5px;line-height:1.75;color:var(--text)}
+.callout.warn{border-left-color:var(--gold)}
+.callout.ok{border-left-color:var(--green)}
+.callout b{font-weight:700}
+.callout .small{color:var(--sub);font-size:12.5px}
+.callout ul{margin:6px 0 0 18px;padding:0}
+.callout li{margin:3px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;margin-right:6px}
+.tag.ok{background:var(--green-soft);color:var(--green)}
+.tag.warn{background:var(--gold-soft);color:var(--gold)}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--sub)}
+.field input[type=number],.field select{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);padding:0 10px;font-size:14px;font-family:inherit;width:110px;font-variant-numeric:tabular-nums}
+.field select{appearance:none;-webkit-appearance:none;-moz-appearance:none;min-width:158px;width:auto;padding:0 34px 0 12px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%237b8ba1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:11px 11px}
+[data-theme="dark"] .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2393a2ba' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.field select:hover{border-color:var(--red)}
+.field select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(217,45,58,.14)}
+.field input[type=checkbox]{width:16px;height:16px;accent-color:var(--red)}
+.field.inline{flex-direction:row;align-items:center;gap:8px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;color:var(--sub);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer;font-family:inherit}
+.seg button.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.result-box{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.result-box .r{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.result-box .r .rk{font-size:11.5px;color:var(--sub)}
+.result-box .r .rv{font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;word-break:break-all}
+.pick-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:8px 18px;margin-top:12px}
+.pick-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pick-item .idx{font-size:12px;color:var(--sub);width:34px;font-variant-numeric:tabular-nums}
+.pick-item .smart-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:var(--gold);background:var(--gold-soft);font-variant-numeric:tabular-nums}
+.smart-tag[data-tip]{cursor:help}
+.pick-item .pick-act{border:1px solid var(--line);background:var(--card2);color:var(--sub);border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1.3}
+.pick-item .pick-act:hover{border-color:var(--red);color:var(--red)}
+.pick-warn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 11px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:12px;font-weight:600;line-height:1.5;max-width:100%}
+/* 自选号码分析 */
+.mp-lab{font-size:12px;color:var(--sub);margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.mp-lab b{color:var(--text)}
+.pk-grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;max-width:470px}
+.pk-grid.blue{grid-template-columns:repeat(8,minmax(0,1fr));max-width:338px}
+.pk{position:relative;aspect-ratio:1;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;cursor:pointer;font-family:inherit}
+.pk:hover{border-color:var(--red);color:var(--red)}
+.pk:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.pk-grid.blue .pk:hover{border-color:var(--blue);color:var(--blue)}
+.pk-grid.blue .pk:focus-visible{outline-color:var(--blue)}
+.pk.on{background:radial-gradient(circle at 35% 28%,#ff8189,#d92d3a 62%,#a8141f);color:#fff;border-color:transparent;box-shadow:inset 0 -2px 4px rgba(0,0,0,.2)}
+.pk-grid.blue .pk.on{background:radial-gradient(circle at 35% 28%,#7fb0ff,#2563eb 62%,#1a45a8)}
+.pk.dan{background:radial-gradient(circle at 35% 28%,#ffe08a,#e0a021 60%,#a86a0a);color:#fff;border-color:transparent;box-shadow:inset 0 -2px 4px rgba(0,0,0,.2)}
+.pk.dan:hover{border-color:transparent;color:#fff}
+.pk.dan::after{content:'胆';position:absolute;top:-5px;right:-4px;font-size:9px;line-height:1;font-weight:700;color:#fff;background:#b45309;border-radius:4px;padding:2px 3px;pointer-events:none}
+.pk:active{transform:scale(.94)}
+.mp-empty{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--sub);font-size:13px;text-align:center}
+.mp-sub{font-size:13px;font-weight:700;margin:14px 0 4px}
+.tag.mut{background:var(--card2);color:var(--sub)}
+.note{font-size:12.5px;color:var(--sub);line-height:1.7}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);font-size:12px;line-height:1.7}
+.mono{font-variant-numeric:tabular-nums}
+.legend-dots{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:4px 0 2px}
+.legend-dots i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">双</div>
+      <div>
+        <h1>双色球 · 数学实验室</h1>
+        <p class="sub" id="headSub">正在加载数据…</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="pillRange"></span>
+      <button class="btn" id="themeBtn" type="button">🌙 深色</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="active" type="button">总览</button>
+    <button data-tab="numbers" type="button">号码分布</button>
+    <button data-tab="shapes" type="button">形态分布</button>
+    <button data-tab="random" type="button">随机性检验</button>
+    <button data-tab="picker" type="button">选号器 &amp; 计算器</button>
+  </nav>
+
+  <main>
+    <!-- ======================= 总览 ======================= -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="kpis" id="ovKpis"></div>
+      <div class="card">
+        <div class="card-head">
+          <h3 id="trendTitle" data-tip="彩票店风格的号码走势图（可在右上角切换近 30 / 50 / 100 / 200 期，默认近 50 期）：横轴为期号后三位（旧 → 新），纵轴为号码。上图红球 01–33：每期开出的 6 个红球画成号码球，同一号码若在相邻两期连续开出（重号），用红线把两次出现的点连起来；下图蓝球 01–16：每期 1 个蓝球按时间顺序直接连成折线。超过 50 期时图表会加宽，可左右滚动查看（默认停在最新一期）。走势图只是把开奖记录换一种画法，便于看连号、重号等形态，不能用来预测下期号码。">近 50 期号码走势</h3>
+          <div class="card-tools">
+            <span class="hint" id="trendHint">旧 → 新 · 红球 01–33 / 蓝球 01–16</span>
+            <div class="seg sm" id="trendRange" role="group" aria-label="走势图展示期数">
+              <button data-n="30" type="button">近 30 期</button>
+              <button data-n="50" type="button" class="active">近 50 期</button>
+              <button data-n="100" type="button">近 100 期</button>
+              <button data-n="200" type="button">近 200 期</button>
+            </div>
+          </div>
+        </div>
+        <div class="mp-sub" style="margin-top:2px">红球走势（号码球 + 重号连线）</div>
+        <div class="trend-scroll" id="trendWrapRed"><div class="chart" id="chTrendRed" style="height:580px"></div></div>
+        <div class="mp-sub">蓝球走势（每期 1 个，连成折线）</div>
+        <div class="trend-scroll" id="trendWrapBlue"><div class="chart" id="chTrendBlue" style="height:300px"></div></div>
+        <p class="note" style="margin:10px 0 0">横轴为期号后三位（完整期号、日期与当期中奖号码见悬浮提示）。右上角可切换近 30 / 50 / 100 / 200 期；超过 50 期时图表加宽，可左右滚动查看（默认停在最新一期）。红球图：红点 = 当期开出的红球，同一号码在相邻两期连续开出时用红线连接（重号线）；蓝球图：每期 1 个蓝球按时间顺序连成折线。该图仅作走势记录，每期开奖相互独立，任何「走势」都不改变 1/17,721,088 的头奖概率。</p>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="card-head"><h3 data-tip="每期开奖结束后的奖池余额（近 400 期，单位亿元）。水平虚线 15 亿是「特别规定」的触发线：奖池 ≥15 亿的期次增设福运奖（3+0 中 5 元）。奖池高低受一等奖中出注数与派奖影响，与下期号码无关。">奖池余额走势</h3><span class="hint">近 400 期 · 亿元</span></div>
+          <div class="chart" id="chPool" style="height:320px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="每期全国销售额（近 400 期，单位亿元，≈ 当期售出注数 × 2 元）。销量主要随奖池规模、派奖活动、节假日波动，与开奖号码冷热无关。">单期销量走势</h3><span class="hint">近 400 期 · 亿元</span></div>
+          <div class="chart" id="chSales" style="height:320px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3 data-tip="近 N 期开奖记录表：可在右上角切换「旧→新 / 新→旧」和显示条数；鼠标悬浮任意列标题，可查看该列的含义与统计口径。">最新开奖</h3>
+          <div class="card-tools">
+            <span class="hint" id="latestHead"></span>
+            <div class="seg sm" id="recentOrder" title="按时间排序">
+              <button data-order="asc" type="button">旧 → 新</button>
+              <button data-order="desc" type="button">新 → 旧</button>
+            </div>
+            <div class="field sm">
+              <select id="recentCount" aria-label="显示条数">
+                <option value="10">最近 10 期</option>
+                <option value="30" selected>最近 30 期</option>
+                <option value="60">最近 60 期</option>
+                <option value="120">最近 120 期</option>
+                <option value="300">最近 300 期</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="balls-row" id="latestBalls"></div>
+        <div class="table-wrap recent-wrap"><table class="tbl" id="recentTbl"></table></div>
+        <p class="note" style="margin:10px 0 0">和值 = 6 个红球之和；奇:偶、大:小 均只统计红球（≥17 为大号）；一等奖 / 二等奖 为「注数 · 单注奖金」；奖池与销量单位为亿元。悬停带福运奖的期次可看 3+0 中奖注数。</p>
+      </div>
+    </section>
+
+    <!-- ======================= 号码分布 ======================= -->
+    <section class="tab-panel" id="tab-numbers">
+      <div class="card">
+        <div class="card-head"><h3 data-tip="01–33 每个红球号码在全部 2,105 期里出现的次数。理论期望 = 期数 × 6/33 ≈ 382.7 次/号，灰色带为 95% 波动范围（约 ±1.96σ）；金色柱表示超出该范围的号码——全部 33 个号里偶尔出现 1–2 个金色柱属于正常的随机波动。">红球出现次数（1–33）</h3><span class="hint" id="redHint"></span></div>
+        <div class="chart" id="chRedFreq" style="height:360px"></div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="card-head"><h3 data-tip="01–16 每个蓝球号码在全部 2,105 期里出现的次数。理论期望 = 期数 × 1/16 ≈ 131.6 次/号，灰色带为 95% 波动范围（约 ±1.96σ）；金色柱表示超出该范围的号码。">蓝球出现次数（1–16）</h3><span class="hint" id="blueHint"></span></div>
+          <div class="chart" id="chBlueFreq" style="height:320px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="遗漏 = 某红球号码距上次开出已隔的期数。「当前遗漏」是截至最新一期的连续未开出期数，「历史最大遗漏」是历史上最长的连续未开出期数。红球单期命中概率 6/33，理论平均遗漏 4.5 期；遗漏长不代表下期更容易开出（每期相互独立）。">当前遗漏 vs 历史最大遗漏</h3><span class="hint">红球 · 理论平均遗漏 4.5 期（(1−p)/p，p = 6/33）</span></div>
+          <div class="chart" id="chOmit" style="height:320px"></div>
+        </div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="card-head"><h3 data-tip="每个红球号码（01–33）的统计明细：出现次数、频率、偏差 z、当前遗漏、最大遗漏。点击任意列标题可按该列升序 / 降序排序（再点一次反向；数值列首次点击为从高到低，点「号码」回到 01→33）；悬浮列标题可看该列的含义与口径。">红球号码明细</h3><span class="hint">点击列标题排序 · 偏差 z = (O−E)/σ</span></div>
+          <div class="table-wrap"><table class="tbl" id="redTbl"></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="每个蓝球号码（01–16）的统计明细：出现次数、频率、偏差 z、当前遗漏、最大遗漏。点击任意列标题可按该列升序 / 降序排序（再点一次反向；数值列首次点击为从高到低，点「号码」回到 01→16）；悬浮列标题可看该列的含义与口径。">蓝球号码明细</h3><span class="hint">点击列标题排序 · 理论频率 6.25%</span></div>
+          <div class="table-wrap"><table class="tbl" id="blueTbl"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 形态分布 ======================= -->
+    <section class="tab-panel" id="tab-shapes">
+      <div class="card">
+        <div class="card-head"><h3 data-tip="每期 6 个红球相加的总和（范围 21–183）的分布：红柱是各和值实际出现的期数，金色曲线是等概率随机下的理论期望期数（由 C(33,6)=1,107,568 种组合全枚举得到）。理论均值 102、标准差约 18.8，中间高、两边低。">红球和值分布</h3><span class="hint" id="sumHint"></span></div>
+        <div class="chart" id="chSum" style="height:340px"></div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="card-head"><h3 data-tip="每期 6 个红球里奇数（01、03…33，共 17 个）的个数，即平时说的 3:3、4:2、5:1 等。红柱为历史占比，灰柱为理论占比（C(33,6) 全枚举）：理论最高是 3 奇 3 偶 34.38%，其次 4 奇 2 偶 25.79%、2 奇 4 偶 22.35%。">奇偶比（奇数个数）</h3><span class="hint">历史占比 vs 理论占比</span></div>
+          <div class="chart" id="chOdd" style="height:300px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="每期 6 个红球里大号（17–33，共 17 个）的个数，其余 01–16 为小号（16 个），即 3:3、4:2 等。红柱为历史占比，灰柱为理论占比（全枚举）：理论最高是 3 大 3 小 34.38%，其次 4 大 2 小 25.79%、2 大 4 小 22.35%。">大小比（17–33 为大）</h3><span class="hint">历史占比 vs 理论占比</span></div>
+          <div class="chart" id="chBig" style="height:300px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="6 个红球中「长度 ≥2 的连续号码段」的个数，例如 05 06 07 12 18 19 有 2 组（05-06-07 和 18-19）。红柱为历史占比，灰柱为理论占比（全枚举）：理论最高是 1 组 52.72%，没有连号 34.02%，2 组 12.97%，3 组 0.30%。">连号组数</h3><span class="hint">长度 ≥2 的连续段个数</span></div>
+          <div class="chart" id="chConsec" style="height:300px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="6 个红球中「个位数字相同且 ≥2 个」的组数，例如 03 13 23 05 18 29 只有 1 组（03、13、23 的尾数都是 3）。红柱为历史占比，灰柱为理论占比（全枚举）：理论最高是 1 组 55.95%，0 组 23.74%，2 组 19.70%，3 组 0.62%。">同尾组数</h3><span class="hint">个位数字相同且 ≥2 个的组数</span></div>
+          <div class="chart" id="chTail" style="height:300px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="一期 6 个红球里最大号减最小号的差（最小 5，最大 32），例如 02 08 11 19 26 31 的跨度 = 31 − 2 = 29。红柱为历史占比，灰柱为理论占比（全枚举）；跨度大表示号码分散，跨度小表示集中在一段区间里。">跨度（最大值 − 最小值）</h3><span class="hint">历史占比 vs 理论占比</span></div>
+          <div class="chart" id="chSpan" style="height:300px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="AC 值（算术复杂度）= 6 个红球两两相减得到的 15 个差值中「不同差值」的个数 − 5，取值 0–10，越大说明号码越分散、规律性越弱。红柱为历史占比，灰柱为理论占比（全枚举）：理论最高是 AC=8（30.66%），其次 7（20.26%）、6（16.69%）。">AC 值</h3><span class="hint">两两差值去重数 − 5</span></div>
+          <div class="chart" id="chAc" style="height:300px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 data-tip="把 1–33 分成三个区：一区 01–11、二区 12–22、三区 23–33，统计每期 6 个红球落在这三区的个数比（如 2:2:2），按理论占比取最高的 10 种排列、从高到低排。红柱为历史占比，灰柱为理论占比（全枚举）：理论最高 2:2:2 为 15.02%，其次 1:2:3、1:3:2 等各 9.01%。">三区比 Top 10（1–11 / 12–22 / 23–33）</h3><span class="hint">历史占比 vs 理论占比</span></div>
+        <div class="chart" id="chZone" style="height:380px"></div>
+      </div>
+    </section>
+
+    <!-- ======================= 随机性检验 ======================= -->
+    <section class="tab-panel" id="tab-random">
+      <div class="kpis" id="randKpis"></div>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="card-head"><h3 data-tip="把每个红球号码的实际出现次数 O 与理论期望次数 E 比较，并除以标准差 σ：z = (O − E) / σ。若开奖是均匀随机的，约 95% 的号码应落在 ±1.96 虚线之间；超出虚线的只是「偏离较大」，33 个号同时检验时出现 1–2 个并不稀奇，不能作为预测依据。">红球标准化残差 (O − E) / σ</h3><span class="hint">虚线 ±1.96（约 95% 波动范围）</span></div>
+          <div class="chart" id="chResid" style="height:330px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-tip="蓝球同一号码两次开出之间相隔期数（遗漏间隔）的分布。每期开出概率都是 1/16 且各期独立，因此间隔理论上服从几何分布 P(间隔=k) = (15/16)^k · 1/16（橙色曲线）；蓝色柱为历史实际占比。两者贴合说明「久没出就该出了」并不存在。">蓝球遗漏间隔分布 vs 几何分布</h3><span class="hint">P(间隔=k) = (15/16)^k · 1/16</span></div>
+          <div class="chart" id="chGeo" style="height:330px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 data-tip="把随机性检验的结果汇总成表：每行一个检验，给出统计量、自由度、p 值，以及 α = 0.05 下的结论。悬浮列标题可看该列的含义与口径。">检验汇总</h3><span class="hint">原假设 H₀：各期独立、号码均匀随机</span></div>
+        <div class="table-wrap"><table class="tbl" id="randTbl"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 data-tip="根据本页卡方检验、游程检验、自相关检验的结果自动生成的总结：哪些检验拒绝了「号码均匀随机、各期独立」的原假设、偏离幅度有多大，以及「历史走势不能预测下一期」的提示。">结论</h3><span class="hint">自动生成</span></div>
+        <div class="callout" id="randConclusion"></div>
+      </div>
+    </section>
+
+    <!-- ======================= 选号器 & 计算器 ======================= -->
+    <section class="tab-panel" id="tab-picker">
+      <div class="card">
+        <div class="card-head"><h3 data-tip="用浏览器加密级随机数从 33 个红球里等概率抽 6 个、从 16 个蓝球里抽 1 个，每注 2 元。任何一注头奖概率都是 1/17,721,088。「同批去重」让同批多注之间红球、蓝球尽量错开（5 注时 30 个红球互不重复），每注单独看仍等概率；「排除上期红球」不改变概率，只避开与上期重号。「综合指标优秀」先对全部 C(33,6)=1,107,568 种红球组合，按 8 项形态指标（和值、奇偶比、大小比、三区比、跨度、AC 值、连号组数、同尾组数）各自理论占比的乘积算形态典型度，再换算成不带满分的整数综合分（乘积 × 10⁹ 取整，越高越典型），并从高分候选中选号（1 注时取最高分一档；多注时在「同批去重」约束下按得分优先）；它只是让号码的形态更接近理论典型结构，不会提高中奖概率，蓝球仍等概率随机。">等概率机选</h3><span class="hint" id="pickHint">crypto 真随机 · 每注 2 元</span></div>
+          <div class="row">
+            <div class="field">
+              <label for="pickCount">注数</label>
+              <select id="pickCount"><option value="1">1 注（2 元）</option><option value="5" selected>5 注（10 元）</option><option value="10">10 注（20 元）</option><option value="20">20 注（40 元）</option></select>
+            </div>
+            <div class="field inline" style="height:36px">
+              <input type="checkbox" id="pickUnique" checked><label for="pickUnique">同批去重</label>
+            </div>
+            <div class="field inline" style="height:36px">
+              <input type="checkbox" id="pickSmart"><label for="pickSmart" data-tip="按 8 项红球形态指标的理论占比综合打分，从全枚举 1,107,568 种红球组合里取高分候选（同批多注时兼顾错开）。综合分为整数典型度指数（乘积 × 10⁹，越高越接近理论典型形态），没有满分制，也不是中奖概率——每注头奖概率仍是 1/17,721,088。">综合指标优秀</label>
+            </div>
+            <div class="field inline" style="height:36px">
+              <input type="checkbox" id="pickExclude"><label for="pickExclude">排除上期红球</label>
+            </div>
+            <button class="btn primary" id="pickBtn" type="button">机选</button>
+            <button class="btn" id="pickCopy" type="button">复制号码</button>
+          </div>
+          <div class="hint" id="pickInfo" style="margin:12px 0 0"></div>
+          <div class="pick-warn" id="pickWarn" style="display:none">⚠ 综合分只代表形态典型度，不是中奖概率 · 每注头奖概率仍是 1/17,721,088</div>
+          <div class="pick-list" id="pickResult"></div>
+          <p class="note" style="margin-top:12px">任何一组号码的头奖概率都是 1/17,721,088，与"预测"或"计算"出来的号码完全相同；「排除上期红球」不改变概率，只是避开与上期重号。「同批去重」让同一批多注之间红球、蓝球尽量错开（5 注时 30 个红球互不重复、5 个蓝球也互不重复），整注也不会重复——每注单独看仍是等概率，只是注与注之间不再相互独立；想模拟"各注完全独立"的机选，取消勾选即可。勾选「综合指标优秀」后，红球不再均匀随机，而是从全枚举 1,107,568 种组合中按 8 项红球形态指标（和值、奇偶、大小、三区、跨度、AC、连号、同尾）的理论占比综合打分，取高分候选。综合分是整数典型度指数（8 项指标理论占比相乘再 × 10⁹ 取整，越高越接近理论典型形态，可直接按分数看结构优先度）；这里不设「满分」，分数高只说明号码结构典型，不代表更容易中奖：1 注时取最高分一档（与和值 102 附近、奇偶 3:3、大小 3:3、三区 2:2:2、跨度 27、AC 8、连号 1 组、同尾 1 组这些理论众数最吻合的组合），多注时在「同批去重」约束下逐注从高分候选中选取，结果按综合分从高到低排列；每注旁会标出综合分。它只描述号码的"长相"，每注头奖概率仍是 1/17,721,088，蓝球仍等概率随机。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3 data-tip="选「复式」或「胆拖」并填入红球 / 蓝球个数，计算共组成多少注、花多少钱，以及命中一等奖至六等奖（奖池 ≥15 亿时含福运奖 3+0）的概率与税前期望奖金。概率按组合数精确计算；期望奖金按常规期典型值估算（头奖 500 万、二等奖 15 万）。">注数与概率计算器</h3><span class="hint">复式 / 胆拖</span></div>
+          <div class="row">
+            <div class="field">
+              <label>玩法</label>
+              <div class="seg" id="calcMode">
+                <button data-mode="complex" class="active" type="button">复式</button>
+                <button data-mode="dantuo" type="button">胆拖</button>
+              </div>
+            </div>
+            <div class="field" data-calc="complex"><label for="calcR">红球个数 r（6–16）</label><input type="number" id="calcR" min="6" max="16" step="1" value="7"></div>
+            <div class="field" data-calc="dantuo" style="display:none"><label for="calcD">胆码个数 d（1–5）</label><input type="number" id="calcD" min="1" max="5" step="1" value="2"></div>
+            <div class="field" data-calc="dantuo" style="display:none"><label for="calcT">拖码个数 t</label><input type="number" id="calcT" min="1" max="32" step="1" value="5"></div>
+            <div class="field"><label for="calcB">蓝球个数 b（1–16）</label><input type="number" id="calcB" min="1" max="16" step="1" value="1"></div>
+          </div>
+          <div class="result-box" id="calcOut"></div>
+          <p class="note" style="margin-top:12px">期望奖金按常规期典型值估算（头奖 500 万、二等奖 15 万、无福运奖、无派奖）：单注税前期望约 0.895 元，其中固定奖 0.486 元；返奖率约 44.8%，长期法定返奖率约 51%。</p>
+        </div>
+
+      <div class="card" id="mpCard">
+        <div class="card-head">
+          <h3 data-tip="在下方点选 6 个红球 + 1 个蓝球（或点「随机填一注」），实时给这注号码做一次结构体检：和值、奇偶比、大小比、三区比、跨度、AC 值、连号组数、同尾组数在历史与理论分布中的位置，与历史开奖的红球重合情况，以及所选各号的历史出现次数与遗漏。打开「联动「注数与概率计算器」的设置」后，选号会跟随上方计算器的 复式 / 胆拖 与 红球、蓝球个数：复式选满 r 红 b 蓝、胆拖选满 d 胆 t 拖 b 蓝，分析整组号码（整组概览、整组结构体检、整组与历史开奖比对）。分析只描述号码结构，不改变每注 1/17,721,088 的头奖概率。">自选号码分析</h3>
+          <span class="hint">点选 6 红 + 1 蓝 · 自动体检</span>
+        </div>
+        <div class="row" style="align-items:center;gap:8px 14px;margin-bottom:2px">
+          <div class="field inline" style="height:30px;flex-direction:row">
+            <input type="checkbox" id="mpLink"><label for="mpLink">联动「注数与概率计算器」的设置</label>
+          </div>
+          <span class="hint" id="mpLinkHint">开启后按计算器的复式 / 胆拖与个数选号，分析整组号码</span>
+        </div>
+        <div class="mp-lab" id="mpRedLab">红球（01–33） · 已选 <b id="mpRedCnt">0</b> / 6</div>
+        <div class="row" id="mpRoleWrap" style="display:none;align-items:center;gap:10px;margin-bottom:8px">
+          <div class="seg" id="mpRole">
+            <button data-role="dan" class="active" type="button">选胆码</button>
+            <button data-role="tuo" type="button">选拖码</button>
+          </div>
+          <span class="hint" id="mpRoleHint"></span>
+        </div>
+        <div class="pk-grid" id="mpRedGrid"></div>
+        <div class="mp-lab" style="margin-top:12px" id="mpBlueLab">蓝球（01–16） · 已选 <b id="mpBlueCnt">0</b> / 1</div>
+        <div class="pk-grid blue" id="mpBlueGrid"></div>
+        <div class="row" style="margin-top:12px;align-items:center">
+          <button class="btn" id="mpClear" type="button">清空</button>
+          <button class="btn" id="mpRandom" type="button">随机填一注</button>
+          <span class="hint" id="mpStatus"></span>
+        </div>
+        <div id="mpOut"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3 data-tip="用「此前」的信息逐期选 6 个红球，再与实际开奖比对：每行一种策略，看它是否比等概率随机（平均命中 1.091 个）更好。悬浮列标题可看该列的含义与口径。">策略回测：热号 / 冷号 / 追遗漏 / 随机</h3><span class="hint">每期用"此前"信息选 6 个红球，统计与开奖红球的重合个数</span></div>
+        <div class="table-wrap"><table class="tbl" id="btTbl"></table></div>
+        <div class="callout warn" id="btNote" style="margin-top:12px"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tipBox" role="tooltip"></div>
+
+  <footer>
+    <b>免责声明</b>：本页面仅用于概率与统计学习、数据可视化展示，不构成任何投注建议或收益承诺，与民政部、中国福利彩票发行管理中心及任何彩票销售机构均无关联。双色球每期开奖相互独立，任何历史数据、走势、综合分、选号器或“预测”都不能提高中奖概率；历史数据来自中国福利彩票网公开开奖公告，已尽力校验但不保证绝对准确、完整与实时，请以官方公告为准；期望奖金按常规期典型值估算，不代表实际奖金。请理性购彩、量力而行，未成年人不得购买彩票。<br>
+    数据来源：中国福利彩票网（cwl.gov.cn）开奖公告接口，抓取时间见数据文件；规则依据 2026 年 2 月 1 日起执行的双色球新规则。
+  </footer>
+</div>
+
+<script src="assets/echarts.min.js"></script>
+<script src="data/ssq_data.js"></script>
+<script src="data/theory_data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+   *  0. 基础工具
+   * ============================================================ */
+  var DATA = window.SSQ_DATA, TH = window.SSQ_THEORY;
+  var D = DATA.draws, N = D.length;
+  var TOTAL = 17721088; // C(33,6) * 16
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  var fmt = function (v) { return Number(v).toLocaleString('en-US'); };
+  var pct = function (v, d) { return (v * 100).toFixed(d == null ? 2 : d) + '%'; };
+  var pad2 = function (n) { return String(n).padStart(2, '0'); };
+  var yi = function (v) { return (v / 1e8).toFixed(2); };
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  // 开奖记录表的显示状态（排序 / 条数），记住到 localStorage
+  var recentState = { order: 'asc', count: 30 };
+  (function () {
+    try {
+      var rs = JSON.parse(localStorage.getItem('ssq-recent') || '{}');
+      if ((rs.order === 'asc' || rs.order === 'desc') && [10, 30, 60, 120, 300].indexOf(rs.count) >= 0) recentState = { order: rs.order, count: rs.count };
+    } catch (e) { }
+  })();
+  function saveRecent() { try { localStorage.setItem('ssq-recent', JSON.stringify(recentState)); } catch (e) { } }
+
+  // 走势图展示期数（30 / 50 / 100 / 200），记住到 localStorage
+  var TREND_RANGES = [30, 50, 100, 200];
+  var trendRange = 50;
+  (function () {
+    try {
+      var tr = parseInt(localStorage.getItem('ssq-trend-range'), 10);
+      if (TREND_RANGES.indexOf(tr) >= 0) trendRange = tr;
+    } catch (e) { }
+  })();
+
+  // 号码分布明细表的排序状态：key = num / cnt / freq / z / cur / mx，dir = asc / desc；记住到 localStorage
+  var NUM_SORT_KEYS = ['num', 'cnt', 'freq', 'z', 'cur', 'mx'];
+  var numSort = { red: { key: 'num', dir: 'asc' }, blue: { key: 'num', dir: 'asc' } };
+  (function () {
+    try {
+      var ns = JSON.parse(localStorage.getItem('ssq-num-sort') || '{}');
+      ['red', 'blue'].forEach(function (t) {
+        var x = ns && ns[t];
+        if (x && NUM_SORT_KEYS.indexOf(x.key) >= 0 && (x.dir === 'asc' || x.dir === 'desc')) numSort[t] = { key: x.key, dir: x.dir };
+      });
+    } catch (e) { }
+  })();
+  function saveNumSort() { try { localStorage.setItem('ssq-num-sort', JSON.stringify(numSort)); } catch (e) { } }
+  // 奖级单元格：注数 · 单注奖金
+  function prizeCell(d, type) {
+    var arr = d.prizes || [], i;
+    for (i = 0; i < arr.length; i++) {
+      if (arr[i][0] === type) {
+        if (!arr[i][1]) return '<td class="num">—</td>';
+        var m = arr[i][2] || 0;
+        var mt = m >= 1e8 ? (m / 1e8).toFixed(2) + ' 亿' : (m >= 1e4 ? (m / 1e4).toFixed(1) + ' 万' : fmt(m) + ' 元');
+        return '<td class="num">' + fmt(arr[i][1]) + ' 注 · ' + mt + '</td>';
+      }
+    }
+    return '<td class="num">—</td>';
+  }
+
+  /* ---------- 表头 / 标题 悬浮说明文案（TIPS[tableId] 按列顺序，与 thead 的 th 一一对应） ---------- */
+  var TIPS = {
+    recentTbl: [
+      '开奖期号：「年份 + 当年第几期」，例如 2026147 = 2026 年第 147 期。按「旧→新」排序时，最后一行是最新一期（带「最新」标记）。',
+      '当期开奖日期。双色球每周二、四、日 21:15 开奖，当期销售一般 20:00 截止。',
+      '当期 6 个红球（从 01–33 中选出，从小到大排列）。中奖只看号码是否命中，与顺序无关。',
+      '当期 1 个蓝球（从 01–16 中选出）。',
+      '6 个红球相加的总和。理论均值 102、标准差约 18.8，绝大多数落在 65–140 之间；用来快速判断这组号码整体偏大还是偏小。',
+      '红球中「奇数个数 : 偶数个数」，不含蓝球。例如 5:1 = 5 个奇数、1 个偶数；理论最常见的是 3:3（约 34.4%）。',
+      '红球中「大号个数 : 小号个数」，17–33 为大号、01–16 为小号。例如 4:2 = 4 个大号、2 个小号；理论最常见的是 3:3（约 34.4%）。',
+      '一等奖「注数 · 单注奖金」：当期命中 6 红 + 1 蓝的注数与每注奖金。2026 年 2 月新规后单注封顶 1000 万元（历史上有过 1500 万元的期次）；当期 0 注中奖显示「—」。',
+      '二等奖「注数 · 单注奖金」：当期命中 6 个红球的注数与每注奖金，属浮动奖，随销量与奖池变化（历史区间约 0.6 万–102 万元）。',
+      '当期开奖结束后的奖池余额（亿元）。奖池 ≥ 15 亿元时，下一期按特别规定增设福运奖（3 红 + 0 蓝中 5 元）等。',
+      '当期全国销售额（亿元）。每注 2 元，销量 ÷ 2 约等于当期总注数。'
+    ],
+    redTbl: [
+      '红球号码 01–33。',
+      '近 ' + fmt(N) + ' 期里该号码出现的期数（每期最多算 1 次）。红球每期开出 6 个，理论期望 = ' + fmt(N) + ' × 6/33 ≈ ' + (N * 6 / 33).toFixed(1) + ' 次。',
+      '出现次数 ÷ 总期数 ' + fmt(N) + '。红球理论频率 6/33 ≈ 18.18%。',
+      '标准化偏差 z =（实际次数 − 期望次数）÷ 标准差 σ。|z| ≤ 1.96 属于正常波动（约 95% 的号码落在带内）；超出的用金色标出，但 33 个号码里出现一两个 |z| > 1.96 并不奇怪（多重比较），不代表它下期更容易或更难出。',
+      '从最近一次出现到现在，连续空了多少期；最新一期刚开出则记为 0。遗漏大 ≠ 快要出：每期出现的概率始终是 6/33。',
+      '近 ' + fmt(N) + ' 期里出现过的最长连续空档（历史极值）。红球单个号码的理论平均遗漏约 4.5 期。'
+    ],
+    blueTbl: [
+      '蓝球号码 01–16。',
+      '近 ' + fmt(N) + ' 期里该号码出现的期数。蓝球每期开出 1 个，理论期望 = ' + fmt(N) + ' × 1/16 ≈ ' + (N / 16).toFixed(1) + ' 次。',
+      '出现次数 ÷ 总期数 ' + fmt(N) + '。蓝球理论频率 1/16 = 6.25%。',
+      '标准化偏差 z =（实际次数 − 期望次数）÷ 标准差 σ。|z| ≤ 1.96 属于正常波动（约 95% 的号码落在带内）；超出的用金色标出，但 16 个号码里出现一两个 |z| > 1.96 并不奇怪（多重比较），不代表它下期更容易或更难出。',
+      '从最近一次出现到现在，连续空了多少期；最新一期刚开出则记为 0。遗漏大 ≠ 快要出：每期出现的概率始终是 1/16。',
+      '近 ' + fmt(N) + ' 期里出现过的最长连续空档（历史极值）。蓝球单个号码的理论平均遗漏约 15 期（(1−p)/p，p = 1/16）。'
+    ],
+    randTbl: [
+      '所用的统计检验：卡方检验看 33 个红球 / 16 个蓝球的出现次数是否偏离均匀；游程检验看蓝球「奇偶」「大小」序列是否成串聚集或交替；自相关看前后两期是否有线性相关。',
+      '检验算出的统计量：卡方检验为 χ² 值（越大越偏离均匀）；游程与自相关为标准化 z 或相关系数 r（越接近 0 越像随机）。',
+      '卡方分布的自由度 df：红球 33 个号 − 1 = 32，蓝球 16 个号 − 1 = 15；游程检验和自相关不涉及自由度，记「—」。',
+      '在原假设 H₀（号码均匀随机、各期相互独立）成立的前提下，得到不亚于当前统计量的概率。p < 0.05 → 在 5% 水平下拒绝 H₀；p 越大，越没有理由怀疑随机性。',
+      '以 α = 0.05 为判定线：p < 0.05 记为「拒绝 H₀」（偏离均匀或存在趋势），p ≥ 0.05 记为「不拒绝 H₀」。注意：同时做多项检验时，偶尔 1 项「显著」并不奇怪，需结合效应大小与多重检验校正判断。'
+    ],
+    btTbl: [
+      '回测规则：从第 51 期起逐期滚动，每期只用该期之前的历史数据选 6 个红球（不使用未来信息），再与当期开奖的 6 个红球比对命中个数。',
+      '所有回测期里「所选 6 红」与「开奖 6 红」重合个数的平均值。等概率随机选号的期望 = 6 × 6/33 ≈ 1.091 个。',
+      '回测期里红球至少命中 3 个的期数占比。理论值 5.77%；红球命中 3 个才触及五等奖（3+1）及以上，3+0 为福运奖（奖池 ≥ 15 亿时）。',
+      '回测期里红球至少命中 4 个的期数占比。理论值 0.49%。',
+      '该策略平均命中红球 − 理论均值 1.091。共 ' + fmt(N - 50) + ' 个回测期，抽样标准误约 ±0.02，差异在 ±0.04 以内都属于随机波动。'
+    ],
+    mpTbl: [
+      '这注号码的形态指标：和值、奇偶比（奇:偶）、大小比（大:小）、三区比（一区 01–11 : 二区 12–22 : 三区 23–33）、跨度、AC 值、连号组数、同尾组数。',
+      '本注号码对应的数值：和值 = 6 个红球之和；奇偶比 = 奇数个数:偶数个数；大小比 = 大号(17–33)个数:小号(01–16)个数；三区比按一 / 二 / 三区落球数；跨度 = 最大号 − 最小号；AC 值 = 两两差值去重数 − 5；连号组数 = 长度 ≥2 的连续号码段个数；同尾组数 = 个位数字相同且 ≥2 个的组数。',
+      '全部开奖历史里，出现同样形态的期数占比。',
+      '在 C(33,6)=1,107,568 种红球组合里，呈现该形态的组合占比（全枚举计算）。',
+      '按理论占比分档：≥10% 很常见、4%–10% 常见、1%–4% 较少见、<1% 罕见；和值单独按偏离理论均值 102 的标准差 z 判断（|z| ≤ 1 常见范围、1–2 偏离、>2 明显偏离）。仅描述号码结构，不代表下期更难或更容易开出。'
+    ],
+    mpOvTbl: [
+      '这注的 6 个红球与历史某一期开奖红球重合（命中）的个数，取值 0–6。',
+      '全部历史开奖里，与该注红球恰好重合 k 个的期数。',
+      '若每期都买这注红球，按超几何分布 C(6,k)·C(27,6−k)/C(33,6) 算出的重合 k 个期数期望（总期数 × 概率）。'
+    ],
+    mpAttrTbl: [
+      '所选号码：单式为 6 个红球 + 1 个蓝球；联动复式 / 胆拖时为所选的全部红球（胆码、拖码分别标注）与全部蓝球。',
+      '该号码属于红球（01–33）还是蓝球（01–16）。',
+      '该号码在全部历史里开出的次数。红球理论期望约 382.7 次、蓝球约 131.6 次。',
+      '该号码截至最新一期已连续未开出的期数。红球理论平均遗漏 4.5 期、蓝球约 15 期；遗漏长不代表下期更容易开出。',
+      '该号码历史上最长的一次连续未开出期数。'
+    ],
+    mpGrpTbl: [
+      '整组 8 项形态指标。统计对象是整组里全部红球单注：复式为 C(r,6) 个红球组合、胆拖为 C(t,6−d) 个红球组合，做全枚举统计（蓝球不影响红球结构）。',
+      '整组所有红球单注该指标的平均值。',
+      '整组单注该指标的最小值–最大值（三区比有三个分量，不显示范围）。',
+      '整组中出现次数最多的取值，括号内为它占整组的比例（三区比记作 一区-二区-三区）。',
+      '从 C(33,6)=1,107,568 种红球组合全枚举得到的随机单注参考：和值均值 102（σ≈18.8）；奇数 / 大号个数均值 3.09 个；三区比最常见 2-2-2（15.0%）；跨度均值 24.29；AC 均值 7.39；连号组数均值 0.80 组；同尾组数均值 0.97 组。'
+    ],
+    mpGrpOvTbl: [
+      '每一期开奖里，整组所有红球单注中「命中最多的那一注」与开奖红球重合了几个（0–6）。复式 r 红 = 所选 r 个号里开出了几个；胆拖 = 胆码命中数 + min(拖码命中数, 6−d)。',
+      '全部 2,105 期开奖里，最多命中数等于该值的期数。',
+      '按组合数精确算出的期望期数（总期数 × 概率）：复式为 C(r,m)·C(33−r,6−m)/C(33,6)；胆拖把 胆码命中 a 个、拖码命中 k 个 的超几何概率按 h = a + min(k, 6−d) 合并。'
+    ]
+  };
+  function applyTips(id) {
+    var map = TIPS[id];
+    if (!map) return;
+    var ths = document.querySelectorAll('#' + id + ' thead th');
+    for (var i = 0; i < ths.length && i < map.length; i++) {
+      if (!map[i]) continue;
+      ths[i].setAttribute('data-tip', map[i]);
+      ths[i].setAttribute('tabindex', '0');
+    }
+  }
+
+  function C(n, k) {
+    if (k < 0 || k > n) return 0;
+    k = Math.min(k, n - k);
+    var r = 1;
+    for (var i = 1; i <= k; i++) r = r * (n - k + i) / i;
+    return Math.round(r);
+  }
+
+  /* ---------- 统计分布函数（卡方 / 正态） ---------- */
+  function logGamma(x) {
+    var c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+      -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    var y = x, tmp = x + 5.5;
+    tmp -= (x + 0.5) * Math.log(tmp);
+    var ser = 1.000000000190015;
+    for (var j = 0; j < 6; j++) ser += c[j] / (++y);
+    return -tmp + Math.log(2.5066282746310005 * ser / x);
+  }
+  function gammaP(a, x) { // 正则化下不完全 Γ 函数 P(a,x)
+    if (x <= 0) return 0;
+    if (x < a + 1) {
+      var ap = a, sum = 1 / a, del = sum;
+      for (var n = 1; n < 300; n++) {
+        ap++; del *= x / ap; sum += del;
+        if (Math.abs(del) < Math.abs(sum) * 1e-15) break;
+      }
+      return sum * Math.exp(-x + a * Math.log(x) - logGamma(a));
+    } else {
+      var b = x + 1 - a, c = 1e300, d = 1 / b, h = d;
+      for (var i = 1; i < 300; i++) {
+        var an = -i * (i - a);
+        b += 2; d = an * d + b;
+        if (Math.abs(d) < 1e-300) d = 1e-300;
+        c = b + an / c;
+        if (Math.abs(c) < 1e-300) c = 1e-300;
+        d = 1 / d; var del2 = d * c; h *= del2;
+        if (Math.abs(del2 - 1) < 1e-15) break;
+      }
+      return 1 - Math.exp(-x + a * Math.log(x) - logGamma(a)) * h;
+    }
+  }
+  function chi2sf(x, df) { return clamp(1 - gammaP(df / 2, x / 2), 0, 1); }
+  function phi(z) { // 标准正态 CDF
+    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+    var d = 0.3989422804014327 * Math.exp(-z * z / 2);
+    var p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return z >= 0 ? 1 - p : p;
+  }
+  function twoSidedP(z) { return clamp(2 * (1 - phi(Math.abs(z))), 0, 1); }
+
+  /* ============================================================
+   *  1. 数据预计算
+   * ============================================================ */
+  var redCnt = new Array(34).fill(0), blueCnt = new Array(17).fill(0);
+  var lastRedIdx = new Array(34).fill(-1), lastBlueIdx = new Array(17).fill(-1);
+  D.forEach(function (d, i) {
+    d.red.forEach(function (x) { redCnt[x]++; lastRedIdx[x] = i; });
+    blueCnt[d.blue]++; lastBlueIdx[d.blue] = i;
+  });
+
+  function omission(maxNum, hasFn) {
+    var cur = [], mx = [], gaps = [];
+    for (var k = 1; k <= maxNum; k++) {
+      var gap = 0, maxGap = 0;
+      for (var i = 0; i < N; i++) {
+        if (hasFn(D[i], k)) { if (gap > maxGap) maxGap = gap; gap = 0; }
+        else gap++;
+      }
+      if (gap > maxGap) maxGap = gap;
+      cur[k] = gap; mx[k] = maxGap;
+    }
+    return { cur: cur, mx: mx };
+  }
+  var redOmit = omission(33, function (d, k) { return d.red.indexOf(k) >= 0; });
+  var blueOmit = omission(16, function (d, k) { return d.blue === k; });
+
+  function shapeOf(red) {
+    var sum = 0, odd = 0, big = 0, z0 = 0, z1 = 0, z2 = 0;
+    for (var i = 0; i < 6; i++) {
+      var x = red[i]; sum += x;
+      if (x % 2) odd++;
+      if (x >= 17) big++;
+      if (x <= 11) z0++; else if (x <= 22) z1++; else z2++;
+    }
+    var groups = 0, run = 1, longest = 0;
+    for (i = 1; i < 6; i++) {
+      if (red[i] === red[i - 1] + 1) run++;
+      else { if (run >= 2) { groups++; if (run > longest) longest = run; } run = 1; }
+    }
+    if (run >= 2) { groups++; if (run > longest) longest = run; }
+    var tmap = {};
+    red.forEach(function (x) { var t = x % 10; tmap[t] = (tmap[t] || 0) + 1; });
+    var tails = 0;
+    for (var t in tmap) if (tmap[t] >= 2) tails++;
+    var diffs = {};
+    for (i = 0; i < 6; i++) for (var j = i + 1; j < 6; j++) diffs[red[j] - red[i]] = 1;
+    var ac = Object.keys(diffs).length - 5;
+    return { sum: sum, odd: odd, big: big, zone: z0 + '-' + z1 + '-' + z2, groups: groups, longest: longest, tails: tails, span: red[5] - red[0], ac: ac };
+  }
+  var SHAPES = D.map(function (d) { return shapeOf(d.red); });
+  var sumMean = SHAPES.reduce(function (a, s) { return a + s.sum; }, 0) / N;
+
+  /* ============================================================
+   *  2. 图表 & 主题
+   * ============================================================ */
+  var charts = [];
+  var currentTab = '';
+
+  function isDark() { return document.documentElement.dataset.theme === 'dark'; }
+  function pal() {
+    return isDark() ? {
+      text: '#e7edf8', sub: '#93a2ba', axis: '#2a3a56', split: 'rgba(148,163,184,.13)',
+      red: '#ff5a66', blue: '#6aa5ff', gold: '#fbbf24', green: '#34d399', purple: '#a78bfa',
+      band: 'rgba(148,163,184,.13)', grid: '#182238', tooltipBg: '#1b2740', tooltipBorder: '#2c3d5c'
+    } : {
+      text: '#0f172a', sub: '#5d6b80', axis: '#cbd5e1', split: 'rgba(100,116,139,.15)',
+      red: '#d92d3a', blue: '#2563eb', gold: '#d97706', green: '#059669', purple: '#7c3aed',
+      band: 'rgba(100,116,139,.12)', grid: '#f7f9fc', tooltipBg: '#ffffff', tooltipBorder: '#e3e8f0'
+    };
+  }
+  function disposeCharts() {
+    charts.forEach(function (c) { try { c.dispose(); } catch (e) { } });
+    charts = [];
+  }
+  function mk(id, option) {
+    var el = document.getElementById(id);
+    if (!el) return null;
+    var inst = echarts.getInstanceByDom(el);
+    if (inst) inst.dispose();
+    inst = echarts.init(el, null, { renderer: 'canvas' });
+    inst.setOption(option);
+    charts.push(inst);
+    return inst;
+  }
+  function tip(c, trigger) {
+    return {
+      trigger: trigger || 'axis',
+      transitionDuration: 0, // 内嵌 WebView 会冻结 CSS 过渡：提示框必须关掉过渡动画才能立刻显形
+      backgroundColor: c.tooltipBg, borderColor: c.tooltipBorder, borderWidth: 1,
+      textStyle: { color: c.text, fontSize: 12 },
+      axisPointer: { type: 'shadow', shadowStyle: { color: isDark() ? 'rgba(255,255,255,.04)' : 'rgba(15,23,42,.04)' } }
+    };
+  }
+  function axCat(c, data, extra) {
+    return Object.assign({
+      type: 'category', data: data,
+      axisLine: { lineStyle: { color: c.axis } }, axisTick: { show: false },
+      axisLabel: { color: c.sub, fontSize: 11 }
+    }, extra || {});
+  }
+  function axVal(c, extra) {
+    return Object.assign({
+      type: 'value',
+      axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: c.sub, fontSize: 11 },
+      splitLine: { lineStyle: { color: c.split } }
+    }, extra || {});
+  }
+  var GRID = { left: 10, right: 16, top: 30, bottom: 6, containLabel: true };
+
+  /* ============================================================
+   *  3. 总览
+   * ============================================================ */
+  function ballsHtml(red, blue, small) {
+    var cls = small ? 'ball sm' : 'ball';
+    return red.map(function (x) { return '<span class="' + cls + ' red">' + pad2(x) + '</span>'; }).join('')
+      + (blue ? '<span class="' + cls + ' blue">' + pad2(blue) + '</span>' : '');
+  }
+  function renderOverview() {
+    var c = pal(), L = D[N - 1], F = D[0];
+    var years = (new Date(L.date) - new Date(F.date)) / 86400000 / 365.25;
+
+    $('#ovKpis').innerHTML = [
+      { k: '样本期数', v: fmt(N) + ' 期', s: F.code + ' → ' + L.code, cls: '' },
+      { k: '时间跨度', v: years.toFixed(1) + ' 年', s: F.date + ' ~ ' + L.date, cls: '' },
+      { k: '最新一期', v: L.code, s: L.date + ' 开奖', cls: 'red' },
+      { k: '最新奖池', v: yi(L.pool) + ' 亿', s: '触发福运奖线：15 亿', cls: 'gold' },
+      { k: '最新销量', v: yi(L.sales) + ' 亿', s: '单期 · 约为每注 2 元', cls: 'blue' },
+      { k: '单注头奖概率', v: '1 / 1772 万', s: 'C(33,6)×16 = 17,721,088', cls: '' }
+    ].map(function (x) {
+      return '<div class="kpi ' + x.cls + '"><div class="k">' + x.k + '</div><div class="v">' + x.v + '</div><div class="s">' + x.s + '</div></div>';
+    }).join('');
+
+    $('#latestHead').textContent = '共 ' + fmt(N) + ' 期 · 最新第 ' + L.code + ' 期（' + L.date + '）· 奖池 ' + yi(L.pool) + ' 亿 · 销量 ' + yi(L.sales) + ' 亿';
+    $('#latestBalls').innerHTML = ballsHtml(L.red, L.blue) + '<span class="ball ghost">' + L.code + ' 期</span>';
+
+    // 号码走势（期数可切换：近 30 / 50 / 100 / 200 期；红球：号码球散点 + 重号连线；蓝球：折线）
+    var T = trendRange, TS = D.slice(-T);
+    var tcodes = TS.map(function (d) { return d.code; });
+    var COL_W = 23; // 期数多时每期至少留 23px，保证号码球和数字不挤在一起；超出容器宽度则左右滚动
+    var wrapRed = $('#trendWrapRed'), wrapBlue = $('#trendWrapBlue');
+    var needScroll = T * COL_W > wrapRed.clientWidth;
+    var trendW = needScroll ? T * COL_W + 'px' : '';
+    $('#chTrendRed').style.width = trendW;
+    $('#chTrendBlue').style.width = trendW;
+    $('#trendTitle').textContent = '近 ' + T + ' 期号码走势';
+    $('#trendHint').textContent = '旧 → 新 · 红球 01–33 / 蓝球 01–16' + (needScroll ? ' · 左右滚动查看' : '');
+    $$('#trendRange button').forEach(function (btn) {
+      btn.classList.toggle('active', parseInt(btn.dataset.n, 10) === T);
+      btn.onclick = function () {
+        var n = parseInt(btn.dataset.n, 10);
+        if (n === trendRange || TREND_RANGES.indexOf(n) < 0) return;
+        trendRange = n;
+        try { localStorage.setItem('ssq-trend-range', String(n)); } catch (e) { }
+        renderActive();
+      };
+    });
+    function trendTip(d) {
+      return d.code + ' 期（' + d.date + '）<br>红球 ' + d.red.map(pad2).join(' ') + '　蓝球 ' + pad2(d.blue);
+    }
+    function shortCode(v) { return String(v).slice(-3); }
+    // 提示框定位：随滚动位置夹在「当前可见窗口」内，避免宽图左右滚动后被裁掉（不用 appendToBody，它在滚动容器里会按负的 left 定位到屏外）
+    function trendTipPos(wrap, chartH) {
+      return function (pt, params, dom) {
+        var vw = wrap.clientWidth, sl = wrap.scrollLeft;
+        var dw = dom.offsetWidth || 200, dh = dom.offsetHeight || 50;
+        var x = pt[0] + 14;
+        if (x + dw > sl + vw - 6) x = pt[0] - dw - 14;
+        if (x < sl + 6) x = sl + 6;
+        var y = pt[1] + 14;
+        if (y + dh > chartH - 4) y = pt[1] - dh - 14;
+        if (y < 4) y = 4;
+        return [x, y];
+      };
+    }
+    var redPts = [];
+    for (var ti = 0; ti < TS.length; ti++) {
+      for (var tj = 0; tj < 6; tj++) redPts.push([ti, TS[ti].red[tj]]);
+    }
+    var redLines = [];
+    for (var tb = 1; tb <= 33; tb++) {
+      redLines.push({
+        name: 'r' + tb, type: 'line', z: 1, silent: true, symbol: 'none',
+        data: TS.map(function (d) { return d.red.indexOf(tb) >= 0 ? tb : null; }),
+        lineStyle: { color: c.red, width: 1.3, opacity: 0.5 }
+      });
+    }
+    mk('chTrendRed', {
+      animation: false,
+      tooltip: {
+        trigger: 'item', transitionDuration: 0, backgroundColor: c.tooltipBg, borderColor: c.tooltipBorder, borderWidth: 1,
+        textStyle: { color: c.text, fontSize: 12 },
+        position: trendTipPos(wrapRed, 580),
+        formatter: function (p) { return trendTip(TS[p.value[0]]); }
+      },
+      grid: { left: 10, right: 16, top: 12, bottom: 6, containLabel: true },
+      xAxis: axCat(c, tcodes, {
+        splitLine: { show: true, lineStyle: { color: c.split } },
+        axisLabel: { color: c.sub, fontSize: 9, interval: 0, formatter: shortCode }
+      }),
+      yAxis: axVal(c, { min: 1, max: 33, interval: 1, axisLabel: { color: c.sub, fontSize: 9, formatter: pad2 } }),
+      series: redLines.concat([{
+        name: '红球', type: 'scatter', z: 5, data: redPts, symbolSize: 15,
+        itemStyle: { color: c.red, borderColor: isDark() ? '#2a1620' : '#ffffff', borderWidth: 1 },
+        label: { show: true, position: 'inside', color: '#ffffff', fontSize: 9, fontWeight: 700, formatter: function (p) { return pad2(p.value[1]); } }
+      }])
+    });
+    mk('chTrendBlue', {
+      animation: false,
+      tooltip: {
+        trigger: 'axis', transitionDuration: 0, backgroundColor: c.tooltipBg, borderColor: c.tooltipBorder, borderWidth: 1,
+        textStyle: { color: c.text, fontSize: 12 },
+        axisPointer: { type: 'line', lineStyle: { color: c.axis } },
+        position: trendTipPos(wrapBlue, 300),
+        formatter: function (ps) { return trendTip(TS[ps[0].dataIndex]); }
+      },
+      grid: { left: 10, right: 16, top: 12, bottom: 6, containLabel: true },
+      xAxis: axCat(c, tcodes, {
+        splitLine: { show: true, lineStyle: { color: c.split } },
+        axisLabel: { color: c.sub, fontSize: 9, interval: 0, formatter: shortCode }
+      }),
+      yAxis: axVal(c, { min: 1, max: 16, interval: 1, axisLabel: { color: c.sub, fontSize: 9, formatter: pad2 } }),
+      series: [{
+        name: '蓝球', type: 'line', z: 3,
+        data: TS.map(function (d) { return d.blue; }),
+        lineStyle: { color: c.blue, width: 1.8, opacity: 0.65 },
+        itemStyle: { color: c.blue, borderColor: isDark() ? '#12203a' : '#ffffff', borderWidth: 1 },
+        symbol: 'circle', symbolSize: 16,
+        label: { show: true, position: 'inside', color: '#ffffff', fontSize: 9, fontWeight: 700, formatter: function (p) { return pad2(p.value); } }
+      }]
+    });
+    // 超过 50 期需要滚动时，默认停在最右侧（最新一期）
+    wrapRed.scrollLeft = wrapRed.scrollWidth;
+    wrapBlue.scrollLeft = wrapBlue.scrollWidth;
+
+    // 近 400 期奖池 / 销量
+    var M = 400, S = D.slice(-M);
+    var codes = S.map(function (d) { return d.code; });
+    var pools = S.map(function (d) { return +(d.pool / 1e8).toFixed(2); });
+    var sales = S.map(function (d) { return +(d.sales / 1e8).toFixed(2); });
+
+    mk('chPool', {
+      tooltip: Object.assign(tip(c), { valueFormatter: function (v) { return v + ' 亿元'; } }),
+      grid: GRID,
+      xAxis: axCat(c, codes, { boundaryGap: false, axisLabel: { color: c.sub, fontSize: 10, interval: Math.floor(M / 8) } }),
+      yAxis: axVal(c, { name: '亿元', nameTextStyle: { color: c.sub, fontSize: 11 } }),
+      series: [{
+        name: '奖池', type: 'line', data: pools, symbol: 'none', smooth: false,
+        lineStyle: { width: 2, color: c.gold },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: isDark() ? 'rgba(251,191,36,.28)' : 'rgba(217,119,6,.22)' },
+            { offset: 1, color: 'rgba(217,119,6,0)' }])
+        },
+        markLine: {
+          silent: true, symbol: 'none',
+          lineStyle: { type: 'dashed', color: c.sub, width: 1 },
+          label: { formatter: '15 亿（福运奖阈值）', color: c.sub, fontSize: 10, position: 'insideEndTop' },
+          data: [{ yAxis: 15 }]
+        }
+      }]
+    });
+
+    mk('chSales', {
+      tooltip: Object.assign(tip(c), { valueFormatter: function (v) { return v + ' 亿元'; } }),
+      grid: GRID,
+      xAxis: axCat(c, codes, { axisLabel: { color: c.sub, fontSize: 10, interval: Math.floor(M / 8) } }),
+      yAxis: axVal(c, { name: '亿元', nameTextStyle: { color: c.sub, fontSize: 11 } }),
+      series: [{
+        name: '销量', type: 'bar', data: sales, barWidth: '62%',
+        itemStyle: { color: isDark() ? 'rgba(106,165,255,.75)' : 'rgba(37,99,235,.7)', borderRadius: [2, 2, 0, 0] }
+      }]
+    });
+
+    // 开奖记录表：条数 / 排序（旧→新 更像彩票店看板；新→旧 先看最新）
+    function recentRowsHtml() {
+      var list = D.slice(-recentState.count);
+      if (recentState.order === 'desc') list = list.slice().reverse();
+      return list.map(function (d) {
+        var sum = d.red.reduce(function (a, b) { return a + b; }, 0);
+        var odd = d.red.filter(function (x) { return x % 2 === 1; }).length;
+        var big = d.red.filter(function (x) { return x >= 17; }).length;
+        var tip = (d.fyj && d.fyj[0] > 0) ? ' title="福运奖（3+0）：' + fmt(d.fyj[0]) + ' 注 · ' + d.fyj[1] + ' 元"' : '';
+        return '<tr' + tip + '><td class="mono">' + d.code + (d.code === L.code ? '<span class="latest-tag">最新</span>' : '') + '</td>' +
+          '<td>' + d.date + '</td><td>' + ballsHtml(d.red, 0, true) + '</td>' +
+          '<td><span class="ball blue sm">' + pad2(d.blue) + '</span></td>' +
+          '<td class="num">' + sum + '</td>' +
+          '<td class="num">' + odd + ':' + (6 - odd) + '</td>' +
+          '<td class="num">' + big + ':' + (6 - big) + '</td>' +
+          prizeCell(d, 1) + prizeCell(d, 2) +
+          '<td class="num">' + yi(d.pool) + ' 亿</td><td class="num">' + yi(d.sales) + ' 亿</td></tr>';
+      }).join('');
+    }
+    function renderRecent() {
+      $('#recentTbl').innerHTML = '<thead><tr><th>期号</th><th>日期</th><th>红球（顺序不限）</th><th>蓝球</th>' +
+        '<th class="num">和值</th><th class="num">奇:偶</th><th class="num">大:小</th>' +
+        '<th class="num">一等奖</th><th class="num">二等奖</th><th class="num">奖池</th><th class="num">销量</th></tr></thead>' +
+        '<tbody>' + recentRowsHtml() + '</tbody>';
+      applyTips('recentTbl');
+    }
+    $$('#recentOrder button').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.order === recentState.order);
+      btn.onclick = function () {
+        if (recentState.order === btn.dataset.order) return;
+        recentState.order = btn.dataset.order;
+        $$('#recentOrder button').forEach(function (x) { x.classList.toggle('active', x.dataset.order === recentState.order); });
+        saveRecent(); renderRecent();
+      };
+    });
+    var rcSel = $('#recentCount');
+    rcSel.value = String(recentState.count);
+    rcSel.onchange = function () { recentState.count = parseInt(rcSel.value, 10) || 30; saveRecent(); renderRecent(); };
+    renderRecent();
+  }
+
+  /* ============================================================
+   *  4. 号码分布
+   * ============================================================ */
+  function freqOption(c, counts, maxNum, p, color, name) {
+    var E = N * p, sd = Math.sqrt(N * p * (1 - p)), lo = E - 1.96 * sd, hi = E + 1.96 * sd;
+    var data = [];
+    for (var k = 1; k <= maxNum; k++) {
+      var z = (counts[k] - E) / sd;
+      data.push({
+        value: counts[k],
+        itemStyle: {
+          color: Math.abs(z) > 1.96 ? c.gold : color,
+          borderRadius: [5, 5, 0, 0]
+        }
+      });
+    }
+    return {
+      option: {
+        tooltip: Object.assign(tip(c), {
+          formatter: function (ps) {
+            var p0 = ps[0], k = p0.dataIndex + 1;
+            var z = (counts[k] - E) / sd;
+            return name + ' ' + pad2(k) + '<br>出现 <b>' + counts[k] + '</b> 次 · 频率 ' + pct(counts[k] / N) +
+              '<br>期望 ' + E.toFixed(1) + ' 次 · z = ' + z.toFixed(2);
+          }
+        }),
+        grid: Object.assign({}, GRID, { top: 34 }),
+        xAxis: axCat(c, Array.from({ length: maxNum }, function (_, i) { return pad2(i + 1); }), { axisLabel: { color: c.sub, fontSize: maxNum > 20 ? 10 : 11 } }),
+        yAxis: axVal(c, { name: '次数', nameTextStyle: { color: c.sub, fontSize: 11 } }),
+        series: [{
+          type: 'bar', data: data, barWidth: maxNum > 20 ? '58%' : '46%',
+          markArea: {
+            silent: true, itemStyle: { color: c.band },
+            data: [[{ yAxis: lo }, { yAxis: hi }]]
+          },
+          markLine: {
+            silent: true, symbol: 'none',
+            lineStyle: { type: 'dashed', color: c.text, width: 1, opacity: .55 },
+            label: { formatter: '期望 ' + E.toFixed(1), color: c.sub, fontSize: 10, position: 'insideEndTop' },
+            data: [{ yAxis: E }]
+          }
+        }]
+      },
+      E: E, sd: sd, lo: lo, hi: hi
+    };
+  }
+
+  function renderNumbers() {
+    var c = pal();
+    var r = freqOption(c, redCnt, 33, 6 / 33, c.red, '红球');
+    mk('chRedFreq', r.option);
+    $('#redHint').textContent = '期望 ' + r.E.toFixed(1) + ' 次/号 · 95% 波动带 ' + r.lo.toFixed(0) + '–' + r.hi.toFixed(0) + ' · 金色柱 = 超出 ±1.96σ';
+
+    var b = freqOption(c, blueCnt, 16, 1 / 16, c.blue, '蓝球');
+    mk('chBlueFreq', b.option);
+    $('#blueHint').textContent = '期望 ' + b.E.toFixed(1) + ' 次/号 · 95% 波动带 ' + b.lo.toFixed(0) + '–' + b.hi.toFixed(0);
+
+    // 遗漏图
+    var cats = Array.from({ length: 33 }, function (_, i) { return pad2(i + 1); });
+    mk('chOmit', {
+      tooltip: tip(c),
+      legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: c.sub, fontSize: 11 } },
+      grid: Object.assign({}, GRID, { top: 36 }),
+      xAxis: axCat(c, cats, { axisLabel: { color: c.sub, fontSize: 10 } }),
+      yAxis: axVal(c, { name: '期', nameTextStyle: { color: c.sub, fontSize: 11 } }),
+      series: [
+        {
+          name: '当前遗漏', type: 'bar', barWidth: '38%',
+          data: cats.map(function (_, i) { return redOmit.cur[i + 1]; }),
+          itemStyle: { color: c.red, borderRadius: [3, 3, 0, 0] },
+          markLine: {
+            silent: true, symbol: 'none',
+            lineStyle: { type: 'dashed', color: c.sub, width: 1 },
+            label: { formatter: '理论平均遗漏 4.5', color: c.sub, fontSize: 10, position: 'insideEndTop' },
+            data: [{ yAxis: 4.5 }]
+          }
+        },
+        {
+          name: '历史最大遗漏', type: 'bar', barWidth: '30%',
+          data: cats.map(function (_, i) { return redOmit.mx[i + 1]; }),
+          itemStyle: { color: isDark() ? 'rgba(148,163,184,.45)' : 'rgba(100,116,139,.35)', borderRadius: [3, 3, 0, 0] }
+        }
+      ]
+    });
+
+    // 号码明细表：点击列标题可按该列升序 / 降序（状态记在 numSort）
+    renderNumTable('red');
+    renderNumTable('blue');
+  }
+
+  function renderNumTable(kind) {
+    var isRed = kind === 'red';
+    var maxN = isRed ? 33 : 16;
+    var cntArr = isRed ? redCnt : blueCnt;
+    var omit = isRed ? redOmit : blueOmit;
+    var p = isRed ? 6 / 33 : 1 / 16;
+    var E = N * p, sd = Math.sqrt(N * p * (1 - p));
+    var st = numSort[kind];
+    var list = [];
+    for (var k = 1; k <= maxN; k++) {
+      var cnt = cntArr[k];
+      list.push({ num: k, cnt: cnt, freq: cnt / N, z: (cnt - E) / sd, cur: omit.cur[k], mx: omit.mx[k] });
+    }
+    list.sort(function (a, b) {
+      var d = a[st.key] - b[st.key];
+      if (d === 0) return a.num - b.num;
+      return st.dir === 'asc' ? d : -d;
+    });
+    var cols = [
+      { key: 'num', label: '号码', cls: '' },
+      { key: 'cnt', label: '出现次数', cls: 'num' },
+      { key: 'freq', label: '频率', cls: 'num' },
+      { key: 'z', label: '偏差 z', cls: 'num' },
+      { key: 'cur', label: '当前遗漏', cls: 'num' },
+      { key: 'mx', label: '最大遗漏', cls: 'num' }
+    ];
+    var thead = '<thead><tr>' + cols.map(function (col) {
+      var on = col.key === st.key;
+      return '<th class="' + (col.cls ? col.cls + ' ' : '') + 'sortable' + (on ? ' active' : '') + '" data-key="' + col.key + '"' +
+        (on ? ' data-dir="' + st.dir + '" aria-sort="' + (st.dir === 'asc' ? 'ascending' : 'descending') + '"' : '') + '>' + col.label + '</th>';
+    }).join('') + '</tr></thead>';
+    var rows = list.map(function (x) {
+      return '<tr><td><span class="badge ' + (isRed ? 'red' : 'blue') + '">' + pad2(x.num) + '</span></td>' +
+        '<td class="num">' + fmt(x.cnt) + '</td>' +
+        '<td class="num">' + pct(x.freq) + '</td>' +
+        '<td class="num" style="color:' + (Math.abs(x.z) > 1.96 ? 'var(--gold)' : 'inherit') + '">' + (x.z > 0 ? '+' : '') + x.z.toFixed(2) + '</td>' +
+        '<td class="num">' + x.cur + '</td><td class="num">' + x.mx + '</td></tr>';
+    }).join('');
+    var tbl = $('#' + kind + 'Tbl');
+    tbl.innerHTML = thead + '<tbody>' + rows + '</tbody>';
+    applyTips(kind + 'Tbl');
+    $$('th.sortable', tbl).forEach(function (th) {
+      function go() {
+        var key = th.dataset.key;
+        if (numSort[kind].key === key) numSort[kind].dir = numSort[kind].dir === 'asc' ? 'desc' : 'asc';
+        else numSort[kind] = { key: key, dir: key === 'num' ? 'asc' : 'desc' }; // 数值列首次点击为从高到低
+        saveNumSort();
+        renderNumTable(kind);
+      }
+      th.addEventListener('click', go);
+      th.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+      });
+    });
+  }
+
+  /* ============================================================
+   *  5. 形态分布
+   * ============================================================ */
+  var HIST = (function () {
+    var h = {
+      sum: new Array(163).fill(0), odd: new Array(7).fill(0), big: new Array(7).fill(0),
+      consec: new Array(4).fill(0), tail: new Array(4).fill(0),
+      span: new Array(28).fill(0), ac: new Array(11).fill(0), zone: {}
+    };
+    SHAPES.forEach(function (s) {
+      h.sum[s.sum - 21]++; h.odd[s.odd]++; h.big[s.big]++;
+      h.consec[s.groups]++; h.tail[s.tails]++; h.span[s.span - 5]++; h.ac[s.ac]++;
+      h.zone[s.zone] = (h.zone[s.zone] || 0) + 1;
+    });
+    return h;
+  })();
+
+  function compareCat(name, cats, histCounts, theoryCounts, c, horizontal) {
+    var histP = histCounts.map(function (v) { return +(v / N * 100).toFixed(3); });
+    var thP = theoryCounts.map(function (v) { return +(v / TH.total * 100).toFixed(3); });
+    var base = {
+      tooltip: tip(c),
+      legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: c.sub, fontSize: 11 } },
+      grid: Object.assign({}, GRID, { top: 32 }),
+      series: [
+        { name: '历史', type: 'bar', data: histP, itemStyle: { color: c.red, borderRadius: 4 }, barWidth: '34%' },
+        { name: '理论', type: 'bar', data: thP, itemStyle: { color: isDark() ? 'rgba(148,163,184,.5)' : 'rgba(100,116,139,.4)', borderRadius: 4 }, barWidth: '34%' }
+      ],
+      yAxis: axVal(c, { name: '%', nameTextStyle: { color: c.sub, fontSize: 11 } })
+    };
+    if (horizontal) {
+      base.xAxis = axVal(c, { name: '%', nameTextStyle: { color: c.sub, fontSize: 11 } });
+      base.yAxis = { type: 'category', data: cats, inverse: true, axisLine: { lineStyle: { color: c.axis } }, axisTick: { show: false }, axisLabel: { color: c.sub, fontSize: 11 } };
+      base.series[0].barWidth = '30%'; base.series[1].barWidth = '30%';
+    } else {
+      base.xAxis = axCat(c, cats);
+    }
+    return base;
+  }
+
+  function renderShapes() {
+    var c = pal();
+    // 和值
+    var sumCats = Array.from({ length: 163 }, function (_, i) { return String(21 + i); });
+    var sumHist = HIST.sum.slice();
+    var sumTh = TH.sum.counts.map(function (v) { return +(N * v / TH.total).toFixed(2); });
+    mk('chSum', {
+      tooltip: tip(c),
+      legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: c.sub, fontSize: 11 } },
+      grid: Object.assign({}, GRID, { top: 32 }),
+      xAxis: axCat(c, sumCats, { axisLabel: { color: c.sub, fontSize: 10, interval: 11 } }),
+      yAxis: axVal(c, { name: '期数', nameTextStyle: { color: c.sub, fontSize: 11 } }),
+      series: [
+        { name: '历史期数', type: 'bar', data: sumHist, barWidth: '72%', itemStyle: { color: c.red, borderRadius: [2, 2, 0, 0] } },
+        { name: '理论期望期数', type: 'line', data: sumTh, symbol: 'none', smooth: true, itemStyle: { color: c.gold }, lineStyle: { width: 2.2, color: c.gold }, z: 5 }
+      ]
+    });
+    $('#sumHint').textContent = '历史均值 ' + sumMean.toFixed(2) + ' · 理论均值 102 · 理论标准差约 18.8';
+
+    // 奇偶 / 大小
+    var k7 = ['0', '1', '2', '3', '4', '5', '6'];
+    mk('chOdd', compareCat('奇数个数', k7, HIST.odd, TH.odd, c));
+    mk('chBig', compareCat('大号个数', k7, HIST.big, TH.big, c));
+    // 连号 / 同尾
+    mk('chConsec', compareCat('连号组数', ['0', '1', '2', '3'], HIST.consec, TH.consec, c));
+    mk('chTail', compareCat('同尾组数', ['0', '1', '2', '3'], HIST.tail, TH.sametail, c));
+    // 跨度
+    mk('chSpan', compareCat('跨度', Array.from({ length: 28 }, function (_, i) { return String(5 + i); }), HIST.span, TH.span.counts, c));
+    // AC
+    mk('chAc', compareCat('AC 值', Array.from({ length: 11 }, function (_, i) { return String(i); }), HIST.ac, TH.ac, c));
+    // 三区比 top 10（按理论占比排序）
+    var zones = Object.keys(TH.zone).sort(function (a, b) { return TH.zone[b] - TH.zone[a]; }).slice(0, 10);
+    var hz = zones.map(function (z) { return HIST.zone[z] || 0; });
+    var tz = zones.map(function (z) { return TH.zone[z]; });
+    mk('chZone', compareCat('三区比', zones, hz, tz, c, true));
+  }
+
+  /* ============================================================
+   *  6. 随机性检验
+   * ============================================================ */
+  function runsTest(seq) {
+    var n = seq.length, n1 = 0, n0 = 0, R = 1;
+    for (var i = 0; i < n; i++) {
+      if (seq[i]) n1++; else n0++;
+      if (i > 0 && seq[i] !== seq[i - 1]) R++;
+    }
+    var mu = 2 * n1 * n0 / n + 1;
+    var varr = 2 * n1 * n0 * (2 * n1 * n0 - n) / (n * n * (n - 1));
+    var z = (R - mu) / Math.sqrt(varr);
+    return { R: R, n1: n1, n0: n0, mu: mu, z: z, p: twoSidedP(z) };
+  }
+  function autocorr(arr, lag) {
+    var n = arr.length, m = 0, i;
+    for (i = 0; i < n; i++) m += arr[i]; m /= n;
+    var num = 0, den = 0;
+    for (i = 0; i < n; i++) { den += (arr[i] - m) * (arr[i] - m); if (i >= lag) num += (arr[i] - m) * (arr[i - lag] - m); }
+    return num / den;
+  }
+
+  function renderRandom() {
+    var c = pal();
+    // 卡方
+    var E_R = N * 6 / 33, chiR = 0;
+    for (var k = 1; k <= 33; k++) chiR += Math.pow(redCnt[k] - E_R, 2) / E_R;
+    var pR = chi2sf(chiR, 32);
+
+    var E_B = N / 16, chiB = 0;
+    for (k = 1; k <= 16; k++) chiB += Math.pow(blueCnt[k] - E_B, 2) / E_B;
+    var pB = chi2sf(chiB, 15);
+
+    // 游程检验：蓝球奇偶、蓝球大小
+    var par = D.map(function (d) { return d.blue % 2; });
+    var bigs = D.map(function (d) { return d.blue >= 9 ? 1 : 0; });
+    var rtPar = runsTest(par), rtBig = runsTest(bigs);
+
+    // 自相关
+    var blueVals = D.map(function (d) { return d.blue; });
+    var sumVals = SHAPES.map(function (s) { return s.sum; });
+    var acB = autocorr(blueVals, 1), acS = autocorr(sumVals, 1);
+    var band = 1.96 / Math.sqrt(N);
+
+    function verdict(p) { return p < 0.05 ? '<span class="tag warn">p&lt;0.05</span>' : '<span class="tag ok">不显著</span>'; }
+
+    $('#randKpis').innerHTML = [
+      { k: '红球卡方检验', v: '<span class="fx">χ²</span> = ' + chiR.toFixed(1), s: 'df = 32 · p = ' + pR.toFixed(3) + ' · ' + (pR < 0.05 ? '拒绝 H₀' : '不拒绝 H₀'), cls: pR < 0.05 ? 'gold' : 'green' },
+      { k: '蓝球卡方检验', v: '<span class="fx">χ²</span> = ' + chiB.toFixed(1), s: 'df = 15 · p = ' + pB.toFixed(3) + ' · ' + (pB < 0.05 ? '拒绝 H₀' : '不拒绝 H₀'), cls: pB < 0.05 ? 'gold' : 'green' },
+      { k: '游程检验 · 蓝球奇偶', v: 'z = ' + rtPar.z.toFixed(2), s: 'R = ' + rtPar.R + ' · p = ' + rtPar.p.toFixed(3), cls: 'blue' },
+      { k: '游程检验 · 蓝球大小', v: 'z = ' + rtBig.z.toFixed(2), s: 'R = ' + rtBig.R + ' · p = ' + rtBig.p.toFixed(3), cls: 'blue' },
+      { k: '自相关 · 蓝球 lag-1', v: acB.toFixed(3), s: '95% 带 ±' + band.toFixed(3) + (Math.abs(acB) > band ? ' · 超出' : ' · 带内'), cls: 'purple' },
+      { k: '自相关 · 和值 lag-1', v: acS.toFixed(3), s: '95% 带 ±' + band.toFixed(3) + (Math.abs(acS) > band ? ' · 超出' : ' · 带内'), cls: 'purple' }
+    ].map(function (x) {
+      return '<div class="kpi ' + x.cls + '"><div class="k">' + x.k + '</div><div class="v">' + x.v + '</div><div class="s">' + x.s + '</div></div>';
+    }).join('');
+
+    // 残差图
+    var sdR = Math.sqrt(N * (6 / 33) * (27 / 33));
+    var resid = [];
+    for (k = 1; k <= 33; k++) {
+      var z = (redCnt[k] - E_R) / sdR;
+      resid.push({ value: +z.toFixed(2), itemStyle: { color: Math.abs(z) > 1.96 ? c.gold : c.red, borderRadius: [4, 4, 0, 0] } });
+    }
+    mk('chResid', {
+      tooltip: Object.assign(tip(c), {
+        formatter: function (ps) { var i = ps[0].dataIndex; return '红球 ' + pad2(i + 1) + '<br>z = ' + resid[i].value + '<br>出现 ' + redCnt[i + 1] + ' 次（期望 ' + E_R.toFixed(1) + '）'; }
+      }),
+      grid: Object.assign({}, GRID, { top: 26 }),
+      xAxis: axCat(c, Array.from({ length: 33 }, function (_, i) { return pad2(i + 1); }), { axisLabel: { color: c.sub, fontSize: 10 } }),
+      yAxis: axVal(c, { name: 'z', nameTextStyle: { color: c.sub, fontSize: 11 } }),
+      series: [{
+        type: 'bar', data: resid, barWidth: '56%',
+        markLine: {
+          silent: true, symbol: 'none',
+          lineStyle: { type: 'dashed', color: c.sub, width: 1 },
+          label: { formatter: '±1.96', color: c.sub, fontSize: 10 },
+          data: [{ yAxis: 1.96 }, { yAxis: -1.96 }]
+        }
+      }]
+    });
+
+    // 蓝球遗漏间隔 vs 几何分布
+    var gaps = [];
+    var last = {};
+    for (var i = 0; i < N; i++) {
+      var b = D[i].blue;
+      if (last[b] !== undefined) gaps.push(i - last[b] - 1);
+      last[b] = i;
+    }
+    var maxG = 0;
+    gaps.forEach(function (g) { if (g > maxG) maxG = g; });
+    maxG = Math.min(maxG, 90);
+    var gc = new Array(maxG + 1).fill(0);
+    gaps.forEach(function (g) { if (g <= maxG) gc[g]++; });
+    var totG = gaps.length;
+    var gCats = Array.from({ length: maxG + 1 }, function (_, i) { return String(i); });
+    var gHist = gc.map(function (v) { return +(v / totG * 100).toFixed(3); });
+    var gTheo = gCats.map(function (_, k) { return +((1 / 16) * Math.pow(15 / 16, k) * 100).toFixed(3); });
+    mk('chGeo', {
+      tooltip: tip(c),
+      legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: c.sub, fontSize: 11 } },
+      grid: Object.assign({}, GRID, { top: 32 }),
+      xAxis: axCat(c, gCats, { axisLabel: { color: c.sub, fontSize: 10, interval: 4 } }),
+      yAxis: axVal(c, { name: '%', nameTextStyle: { color: c.sub, fontSize: 11 } }),
+      series: [
+        { name: '历史占比', type: 'bar', data: gHist, barWidth: '70%', itemStyle: { color: c.blue, borderRadius: [2, 2, 0, 0] } },
+        { name: '几何分布理论', type: 'line', data: gTheo, symbol: 'none', smooth: false, itemStyle: { color: c.gold }, lineStyle: { width: 2.2, color: c.gold }, z: 5 }
+      ]
+    });
+
+    // 汇总表
+    var rows = [
+      ['红球频次卡方检验', '<span class="fx">χ²</span> = ' + chiR.toFixed(2), '32', pR.toFixed(4), pR < 0.05 ? '拒绝 H₀' : '不拒绝 H₀（符合均匀随机）'],
+      ['蓝球频次卡方检验', '<span class="fx">χ²</span> = ' + chiB.toFixed(2), '15', pB.toFixed(4), pB < 0.05 ? '拒绝 H₀' : '不拒绝 H₀（符合均匀随机）'],
+      ['游程检验（蓝球奇偶）', 'z = ' + rtPar.z.toFixed(2), '—', rtPar.p.toFixed(4), rtPar.p < 0.05 ? '存在聚集/交替趋势' : '序列随机，无显著趋势'],
+      ['游程检验（蓝球大小）', 'z = ' + rtBig.z.toFixed(2), '—', rtBig.p.toFixed(4), rtBig.p < 0.05 ? '存在聚集/交替趋势' : '序列随机，无显著趋势'],
+      ['自相关（蓝球，lag-1）', 'r = ' + acB.toFixed(3), '—', Math.abs(acB) > band ? '< 0.05（超出带）' : '带内（不显著）', Math.abs(acB) > band ? '略超 95% 带，需结合多重检验看' : '与独立序列无显著差异'],
+      ['自相关（和值，lag-1）', 'r = ' + acS.toFixed(3), '—', Math.abs(acS) > band ? '< 0.05（超出带）' : '带内（不显著）', Math.abs(acS) > band ? '略超 95% 带，需结合多重检验看' : '与独立序列无显著差异']
+    ].map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="ctr">' + r[1] + '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + '</td><td>' + r[4] + '</td></tr>';
+    }).join('');
+    $('#randTbl').innerHTML = '<thead><tr><th>检验</th><th class="ctr">统计量</th><th class="num">自由度</th><th class="num">p 值</th><th>结论（α = 0.05）</th></tr></thead><tbody>' + rows + '</tbody>';
+    applyTips('randTbl');
+
+    // 结论文字
+    var anyReject = (pR < 0.05) || (pB < 0.05) || (rtPar.p < 0.05) || (rtBig.p < 0.05);
+    var html = '';
+    if (!anyReject) {
+      html += '<p style="margin:0 0 8px"><span class="tag ok">结论</span>在 α = 0.05 的显著性水平下，<b>不能拒绝</b>"各期开奖相互独立、33 个红球与 16 个蓝球等概率出现"的原假设。</p>';
+    } else {
+      html += '<p style="margin:0 0 8px"><span class="tag warn">注意</span>部分检验 p &lt; 0.05，但在做了多项检验的情况下，偶然出现 1 项显著并不奇怪，需结合效应大小与多重检验校正判断。</p>';
+    }
+    html += '<p class="small" style="margin:0">具体来看：红球 <span class="fx">χ²</span> = ' + chiR.toFixed(1) + '（df = 32，p = ' + pR.toFixed(3) + '）；蓝球 <span class="fx">χ²</span> = ' + chiB.toFixed(1) + '（df = 15，p = ' + pB.toFixed(3) + '）；蓝球奇偶游程 z = ' + rtPar.z.toFixed(2) + '（p = ' + rtPar.p.toFixed(3) + '）；蓝球大小游程 z = ' + rtBig.z.toFixed(2) + '（p = ' + rtBig.p.toFixed(3) + '）；蓝球 lag-1 自相关 ' + acB.toFixed(3) + '，和值 lag-1 自相关 ' + acS.toFixed(3) + '（95% 带 ±' + band.toFixed(3) + '）。</p>';
+    html += '<p class="small" style="margin:8px 0 0">换句话说：历史号码里确实能算出"频次偏高/偏低""当前遗漏很长"等现象，但它们都在随机波动的正常范围内，<b>没有统计上可靠的信号可以用来预测下一期</b>。任何一组号码（含所谓"冷号组合""热号组合"）下一期的概率都是 1/17,721,088。</p>';
+    $('#randConclusion').innerHTML = html;
+    $('#randConclusion').className = 'callout ' + (anyReject ? 'warn' : 'ok');
+  }
+
+  /* ============================================================
+   *  7. 选号器 & 计算器 & 回测
+   * ============================================================ */
+  function randInt(max) {
+    var a = new Uint32Array(1);
+    var lim = Math.floor(4294967296 / max) * max, x;
+    do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim);
+    return x % max;
+  }
+  function randomPick() {
+    var pool = [];
+    for (var i = 1; i <= 33; i++) pool.push(i);
+    for (i = 0; i < 6; i++) {
+      var j = i + randInt(pool.length - i);
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    return pool.slice(0, 6).sort(function (a, b) { return a - b; });
+  }
+  // 从候选池里按"当前用得最少"优先随机取 k 个互不相同的数（同批错开的核心）
+  function takeBalanced(pool, used, k) {
+    var out = [], left = pool.slice();
+    for (var c = 0; c < k; c++) {
+      var min = Infinity, i;
+      for (i = 0; i < left.length; i++) if ((used[left[i]] || 0) < min) min = used[left[i]] || 0;
+      var low = left.filter(function (x) { return (used[x] || 0) === min; });
+      var pick = low[randInt(low.length)];
+      out.push(pick); used[pick] = (used[pick] || 0) + 1;
+      left = left.filter(function (x) { return x !== pick; });
+    }
+    return out.sort(function (a, b) { return a - b; });
+  }
+  // 批量机选：uniq=true 时同批内红球/蓝球尽量不重复、整注不重复；uniq=false 为各注独立随机
+  function pickBatch(n, exSet, uniq) {
+    var redPool = [], bluePool = [], k;
+    for (k = 1; k <= 33; k++) if (!exSet[k]) redPool.push(k);
+    for (k = 1; k <= 16; k++) bluePool.push(k);
+    var redUsed = {}, blueUsed = {}, seen = {}, plays = [], guard = 0, balanced = !!uniq;
+    while (plays.length < n) {
+      var red, blue, key;
+      if (balanced) {
+        red = takeBalanced(redPool, redUsed, 6);
+        blue = takeBalanced(bluePool, blueUsed, 1)[0];
+        key = red.join(',') + '|' + blue;
+        if (seen[key]) {                        // 整注撞车：极少见，撤销这一注重抽
+          red.forEach(function (x) { redUsed[x]--; });
+          blueUsed[blue]--;
+          if (++guard > 200) balanced = false;  // 兜底
+          continue;
+        }
+        seen[key] = 1;
+      } else {
+        red = takeBalanced(redPool, {}, 6);
+        blue = randInt(16) + 1;
+      }
+      plays.push({ red: red, blue: blue });
+    }
+    var rUse = {}, bUse = {}, maxRed = 0, maxBlue = 0;
+    plays.forEach(function (p) {
+      p.red.forEach(function (x) { rUse[x] = (rUse[x] || 0) + 1; });
+      bUse[p.blue] = (bUse[p.blue] || 0) + 1;
+    });
+    for (var x in rUse) if (rUse[x] > maxRed) maxRed = rUse[x];
+    for (var y in bUse) if (bUse[y] > maxBlue) maxBlue = bUse[y];
+    return { plays: plays, maxRed: maxRed, maxBlue: maxBlue, poolSize: redPool.length, balanced: !!uniq };
+  }
+
+  /* ---------- 综合指标优秀：按 8 项红球形态指标的理论占比打分 ----------
+   * 对全部 C(33,6)=1,107,568 种红球组合做全枚举：
+   *   形态典型度 = Π(该组合在 8 项指标上取值的理论组合数 / 1,107,568)
+   *   综合分 = round(10^9 × 形态典型度)  → 整数典型度指数（无满分制）
+   * 综合分越高 = 8 项指标同时落在越典型的区间（和值 102 附近、奇偶 3:3、大小 3:3、
+   * 三区 2:2:2、跨度 27、AC 8、连号 1 组、同尾 1 组等）；全枚举最高约 2356 分（58 个并列）。
+   * 只是「结构典型度」，不代表更容易中奖——任何一注头奖概率仍是 1/17,721,088。
+   * 首次勾选时惰性构建（~0.2s），结果缓存在 smartEngine。
+   * ------------------------------------------------------------ */
+  var smartEngine = null;
+  var SMART_POOL = 3000;   // 多注去重时的候选池：排除号过滤后按得分取前 3000 个可用组合
+  var SMART_HEAP = 12000;  // 全枚举时只保留得分最高的 12000 个（小顶堆），排除至多 6 个号后仍有 >3000 个可选
+  var SMART_WIN = 24;      // 每注从「当前可用」的前 24 个高分候选中随机取 1 个
+  function buildSmartEngine() {
+    if (smartEngine) return smartEngine;
+    var total = TH.total;
+    function lc(c) { return Math.log(c / total); }
+    var sL = TH.sum.counts.map(lc), oL = TH.odd.map(lc), bL = TH.big.map(lc), zL = {};
+    var cL = TH.consec.map(lc), tL = TH.sametail.map(lc), spL = TH.span.counts.map(lc), aL = TH.ac.map(lc);
+    for (var zk in TH.zone) zL[zk] = lc(TH.zone[zk]);
+    // 小顶堆保留前 SMART_HEAP 名：扫描 1,107,568 种组合时绝大多数只需一次比较，不分配对象、不排全量
+    var heap = [];
+    function offer(score, a, b, c, d, e, f) {
+      var node;
+      if (heap.length < SMART_HEAP) {
+        node = { r: [a, b, c, d, e, f], s: score };
+        heap.push(node);
+        var i = heap.length - 1;
+        while (i > 0) {
+          var p = (i - 1) >> 1;
+          if (heap[p].s <= score) break;
+          heap[i] = heap[p]; i = p;
+        }
+        heap[i] = node;
+      } else {
+        if (score <= heap[0].s) return;
+        node = { r: [a, b, c, d, e, f], s: score };
+        var len = heap.length, j = 0;
+        while (true) {
+          var l = j * 2 + 1;
+          if (l >= len) break;
+          var rr = l + 1, m = (rr < len && heap[rr].s < heap[l].s) ? rr : l;
+          if (heap[m].s >= score) break;
+          heap[j] = heap[m]; j = m;
+        }
+        heap[j] = node;
+      }
+    }
+    var diffSeen = new Int32Array(33), stamp = 0, tc = new Int32Array(10), i, x;
+    for (var a = 1; a <= 28; a++) for (var b = a + 1; b <= 29; b++) for (var c = b + 1; c <= 30; c++)
+      for (var d = c + 1; d <= 31; d++) for (var e = d + 1; e <= 32; e++) for (var f = e + 1; f <= 33; f++) {
+        var sum = a + b + c + d + e + f;
+        var odd = (a & 1) + (b & 1) + (c & 1) + (d & 1) + (e & 1) + (f & 1);
+        var big = (a >= 17 ? 1 : 0) + (b >= 17 ? 1 : 0) + (c >= 17 ? 1 : 0) + (d >= 17 ? 1 : 0) + (e >= 17 ? 1 : 0) + (f >= 17 ? 1 : 0);
+        var z0 = (a <= 11 ? 1 : 0) + (b <= 11 ? 1 : 0) + (c <= 11 ? 1 : 0) + (d <= 11 ? 1 : 0) + (e <= 11 ? 1 : 0) + (f <= 11 ? 1 : 0);
+        var z1 = (a > 11 && a <= 22 ? 1 : 0) + (b > 11 && b <= 22 ? 1 : 0) + (c > 11 && c <= 22 ? 1 : 0) + (d > 11 && d <= 22 ? 1 : 0) + (e > 11 && e <= 22 ? 1 : 0) + (f > 11 && f <= 22 ? 1 : 0);
+        var z2 = 6 - z0 - z1;
+        var g = 0, run = 1;
+        if (b === a + 1) run++; else { if (run >= 2) g++; run = 1; }
+        if (c === b + 1) run++; else { if (run >= 2) g++; run = 1; }
+        if (d === c + 1) run++; else { if (run >= 2) g++; run = 1; }
+        if (e === d + 1) run++; else { if (run >= 2) g++; run = 1; }
+        if (f === e + 1) run++; else { if (run >= 2) g++; run = 1; }
+        if (run >= 2) g++;
+        tc[0] = tc[1] = tc[2] = tc[3] = tc[4] = tc[5] = tc[6] = tc[7] = tc[8] = tc[9] = 0;
+        tc[a % 10]++; tc[b % 10]++; tc[c % 10]++; tc[d % 10]++; tc[e % 10]++; tc[f % 10]++;
+        var tails = 0;
+        for (i = 0; i < 10; i++) if (tc[i] >= 2) tails++;
+        stamp++;
+        var distinct = 0;
+        if (diffSeen[b - a] !== stamp) { diffSeen[b - a] = stamp; distinct++; }
+        if (diffSeen[c - a] !== stamp) { diffSeen[c - a] = stamp; distinct++; }
+        if (diffSeen[d - a] !== stamp) { diffSeen[d - a] = stamp; distinct++; }
+        if (diffSeen[e - a] !== stamp) { diffSeen[e - a] = stamp; distinct++; }
+        if (diffSeen[f - a] !== stamp) { diffSeen[f - a] = stamp; distinct++; }
+        if (diffSeen[c - b] !== stamp) { diffSeen[c - b] = stamp; distinct++; }
+        if (diffSeen[d - b] !== stamp) { diffSeen[d - b] = stamp; distinct++; }
+        if (diffSeen[e - b] !== stamp) { diffSeen[e - b] = stamp; distinct++; }
+        if (diffSeen[f - b] !== stamp) { diffSeen[f - b] = stamp; distinct++; }
+        if (diffSeen[d - c] !== stamp) { diffSeen[d - c] = stamp; distinct++; }
+        if (diffSeen[e - c] !== stamp) { diffSeen[e - c] = stamp; distinct++; }
+        if (diffSeen[f - c] !== stamp) { diffSeen[f - c] = stamp; distinct++; }
+        if (diffSeen[e - d] !== stamp) { diffSeen[e - d] = stamp; distinct++; }
+        if (diffSeen[f - d] !== stamp) { diffSeen[f - d] = stamp; distinct++; }
+        if (diffSeen[f - e] !== stamp) { diffSeen[f - e] = stamp; distinct++; }
+        var ac = distinct - 5;
+        var score = sL[sum - 21] + oL[odd] + bL[big] + zL[z0 + '-' + z1 + '-' + z2] + cL[g] + tL[tails] + spL[f - a - 5] + aL[ac];
+        offer(score, a, b, c, d, e, f);
+      }
+    heap.sort(function (p, q) { return q.s - p.s; });
+    for (var q2 = 0; q2 < heap.length; q2++) heap[q2].k = q2 + 1;
+    var best = heap[0].s, topCount = 0;
+    while (topCount < heap.length && heap[topCount].s > best - 1e-9) topCount++;
+    for (q2 = 0; q2 < heap.length; q2++) heap[q2].v = Math.round(1e9 * Math.exp(heap[q2].s));
+    smartEngine = { list: heap, best: best, topCount: topCount };
+    return smartEngine;
+  }
+
+  // 综合指标优秀选号：smart=true 时返回的每注带 score（整数典型度指数，无满分制）、rank（全枚举排名）
+  function smartPick(n, exSet, uniq) {
+    var eng = buildSmartEngine(), list = eng.list, i, j, k;
+    var exKey = {};
+    for (k in exSet) if (exSet[k]) exKey[k] = 1;
+    var avail = 0;
+    for (k = 1; k <= 33; k++) if (!exKey[k]) avail++;
+    // 候选池：按分数从高到低，跳过含排除号的组合，取前 SMART_POOL 个
+    var pool = [];
+    for (i = 0; i < list.length && pool.length < SMART_POOL; i++) {
+      var rr = list[i].r, ok = true;
+      for (j = 0; j < 6; j++) if (exKey[rr[j]]) { ok = false; break; }
+      if (ok) pool.push(list[i]);
+    }
+    // 独立多注 / 单注：从当前可用的最高分一档里等概率取
+    function topTier() {
+      var out = [], b = pool[0].s;
+      for (var t = 0; t < pool.length && pool[t].s > b - 1e-9; t++) out.push(pool[t]);
+      return out;
+    }
+    var chosen = [], topAvail = 0;
+    if (!uniq || n === 1) {
+      var top = topTier();
+      topAvail = top.length;
+      for (i = 0; i < n; i++) chosen.push(top[randInt(top.length)]);
+    } else {
+      // 同批去重：每号最多出现 cap 次（与原有均摊口径一致），逐注从当前可用的前 SMART_WIN 个高分候选中取；失败则整批重起
+      var cap = Math.ceil(6 * n / avail), found = false, tries = 30;
+      while (!found && tries-- > 0) {
+        var used = {}, seen = {}, cur = [], okAll = true;
+        for (var t = 0; t < n; t++) {
+          var compat = [];
+          for (i = 0; i < pool.length && compat.length < SMART_WIN; i++) {
+            var cand = pool[i], key = cand.r.join(',');
+            if (seen[key]) continue;
+            var canUse = true;
+            for (j = 0; j < 6; j++) if ((used[cand.r[j]] || 0) >= cap) { canUse = false; break; }
+            if (canUse) compat.push(cand);
+          }
+          if (!compat.length) { okAll = false; break; }
+          var pick = compat[randInt(compat.length)];
+          pick.r.forEach(function (x) { used[x] = (used[x] || 0) + 1; });
+          seen[pick.r.join(',')] = 1;
+          cur.push(pick);
+        }
+        if (okAll) { chosen = cur; found = true; }
+      }
+      if (!found) {   // 极端兜底：退回普通机选，界面按普通模式显示
+        var fb = pickBatch(n, exSet, true);
+        fb.smart = false;
+        return fb;
+      }
+    }
+    // 蓝球：仍独立等概率 1–16；勾选同批去重时蓝球也尽量错开（与原有口径一致）
+    var bluePool = [], blueUsed = {}, plays = [];
+    for (k = 1; k <= 16; k++) bluePool.push(k);
+    chosen.forEach(function (o) {
+      var blue = uniq ? takeBalanced(bluePool, blueUsed, 1)[0] : randInt(16) + 1;
+      plays.push({ red: o.r.slice(), blue: blue, score: o.v, rank: o.k });
+    });
+    // 综合分高的注排在前面，方便直接按分数看优先度
+    plays.sort(function (p, q) { return q.score - p.score; });
+    var rUse = {}, bUse = {}, maxRed = 0, maxBlue = 0;
+    plays.forEach(function (p) {
+      p.red.forEach(function (x) { rUse[x] = (rUse[x] || 0) + 1; });
+      bUse[p.blue] = (bUse[p.blue] || 0) + 1;
+    });
+    for (var x in rUse) if (rUse[x] > maxRed) maxRed = rUse[x];
+    for (var y in bUse) if (bUse[y] > maxBlue) maxBlue = bUse[y];
+    return { plays: plays, maxRed: maxRed, maxBlue: maxBlue, poolSize: avail, balanced: !!uniq, smart: true, engine: eng, topAvail: topAvail };
+  }
+
+  function mulberry32(seed) {
+    return function () {
+      var t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  var calcMode = 'complex';
+
+  function anyProb(r, d, t, b) {
+    // 任意奖概率：蓝球命中 b/16 必中；蓝球未中时需至少一注红球命中 ≥4
+    var den = C(33, 6), win = 0;
+    // 统一按 胆 d + 拖 t（复式视为 d=0, t=r）
+    for (var a = 0; a <= d; a++) {
+      for (var k = 0; k <= t; k++) {
+        var rest = 6 - a - k;
+        if (rest < 0 || rest > 33 - d - t) continue;
+        var w = C(d, a) * C(t, k) * C(33 - d - t, rest);
+        if (!w) continue;
+        if (Math.min(k, 6 - d) >= 4 - a) win += w;
+      }
+    }
+    var pk = win / den;
+    return b / 16 + (1 - b / 16) * pk;
+  }
+
+  // 读取「注数与概率计算器」当前输入并做与界面一致的钳制；计算器与自选号码分析联动共用这一份口径
+  function readCalcSpec() {
+    var b = clamp(parseInt($('#calcB').value, 10) || 1, 1, 16);
+    var sp = { b: b };
+    if (calcMode === 'complex') {
+      var r = clamp(parseInt($('#calcR').value, 10) || 6, 6, 33);
+      if (r > 16) r = 16;
+      sp.mode = 'complex'; sp.r = r; sp.d = 0; sp.t = r;
+      sp.redCombos = C(r, 6);
+    } else {
+      var d = clamp(parseInt($('#calcD').value, 10) || 1, 1, 5);
+      var t = clamp(parseInt($('#calcT').value, 10) || 1, 1, 33 - d);
+      if (d + t < 7) { t = 7 - d; $('#calcT').value = t; }
+      if (t < 6 - d) { t = 6 - d; $('#calcT').value = t; }
+      sp.mode = 'dantuo'; sp.r = 0; sp.d = d; sp.t = t;
+      sp.redCombos = C(t, 6 - d);
+    }
+    sp.bets = sp.redCombos * b;
+    sp.cost = sp.bets * 2;
+    sp.cap = sp.cost > 20000;
+    sp.pTop = sp.bets / TOTAL;
+    sp.pAny = anyProb(sp.r || 0, sp.d, sp.t, sp.b);
+    sp.ev = sp.bets * 0.8954;
+    return sp;
+  }
+
+  function renderCalc() {
+    var out = $('#calcOut');
+    var sp = readCalcSpec();
+    out.innerHTML = [
+      { k: '注数', v: fmt(sp.bets) + ' 注', s: sp.cap ? '<span style="color:var(--red)">超过单张 20,000 元上限，需拆票</span>' : (calcMode === 'complex' ? 'C(' + sp.r + ',6) × ' + sp.b : 'C(' + sp.t + ',' + (6 - sp.d) + ') × ' + sp.b) },
+      { k: '投注金额', v: fmt(sp.cost) + ' 元', s: '每注 2 元' },
+      { k: '头奖概率', v: pct(sp.pTop, 4), s: '1 / ' + fmt(Math.round(1 / sp.pTop)) },
+      { k: '任意奖概率', v: pct(sp.pAny, 2), s: '含六等奖（5 元）' },
+      { k: '税前期望奖金', v: sp.ev.toFixed(2) + ' 元', s: '按常规期典型值估算 · 返奖率 ' + pct(sp.ev / sp.cost, 1) }
+    ].map(function (x) {
+      return '<div class="r"><div class="rk">' + x.k + '</div><div class="rv">' + x.v + '</div><div class="rk" style="margin-top:4px">' + x.s + '</div></div>';
+    }).join('');
+  }
+
+/* ---------- 自选号码分析 ---------- */
+  var myRed = [], myDan = [], myTuo = [], myBlues = [], myRole = 'dan', myMsg = '', myLinked = false;
+  try { myLinked = localStorage.getItem('ssq-mp-link') === '1'; } catch (e) { }
+
+  function pctSmart(p) { return (p > 0 && p < 0.0001) ? '<0.01%' : pct(p, 2); }
+
+  function freqTag(p) {
+    if (p >= 0.10) return '<span class="tag ok">很常见</span>';
+    if (p >= 0.04) return '<span class="tag mut">常见</span>';
+    if (p >= 0.01) return '<span class="tag warn">较少见</span>';
+    return '<span class="tag red">罕见</span>';
+  }
+
+  function mpSort(a) { return a.slice().sort(function (x, y) { return x - y; }); }
+  function mpUniq(a) { return a.filter(function (v, i, arr) { return arr.indexOf(v) === i; }); }
+  function mpShuffled(n) {
+    var pool = [], i;
+    for (i = 1; i <= n; i++) pool.push(i);
+    for (i = n - 1; i > 0; i--) { var j = randInt(i + 1), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    return pool;
+  }
+
+  // 按当前模式（单式 / 联动）把已选号码裁剪到合法数量；返回计算器规格
+  function normalizeMySel() {
+    var sp = readCalcSpec();
+    myRed = mpUniq(mpSort(myRed)); myDan = mpUniq(mpSort(myDan)); myTuo = mpUniq(mpSort(myTuo)); myBlues = mpUniq(mpSort(myBlues));
+    if (!myLinked) {
+      myRed = myRed.filter(function (x) { return x >= 1 && x <= 33; }).slice(0, 6);
+      myBlues = myBlues.filter(function (x) { return x >= 1 && x <= 16; }).slice(0, 1);
+      myDan = []; myTuo = [];
+      return sp;
+    }
+    if (sp.mode === 'complex') {
+      if (myDan.length || myTuo.length) myRed = mpSort(mpUniq(myRed.concat(myDan, myTuo)));
+      myDan = []; myTuo = [];
+      myRed = myRed.slice(0, sp.r);
+      myBlues = myBlues.slice(0, sp.b);
+    } else {
+      if (myRed.length) {
+        var all = myRed.slice();
+        myDan = all.slice(0, sp.d);
+        myTuo = all.slice(sp.d, sp.d + sp.t);
+        myRed = [];
+      }
+      myDan = myDan.slice(0, sp.d);
+      myTuo = myTuo.filter(function (x) { return myDan.indexOf(x) < 0; }).slice(0, sp.t);
+      myBlues = myBlues.slice(0, sp.b);
+    }
+    return sp;
+  }
+
+  /* ---------- 单式（不联动）：一注 6 红 + 1 蓝 ---------- */
+  function buildMyPickHtml(red, blue) {
+    var s = shapeOf(red), i, k;
+    var sumZ = (s.sum - 102) / 18.8;
+    var sumTag;
+    if (Math.abs(sumZ) <= 1) sumTag = '<span class="tag ok">常见范围</span>';
+    else if (Math.abs(sumZ) <= 2) sumTag = '<span class="tag warn">' + (sumZ > 0 ? '略偏大' : '略偏小') + '</span>';
+    else sumTag = '<span class="tag red">' + (sumZ > 0 ? '明显偏大' : '明显偏小') + '</span>';
+
+    function row(name, val, hp, tp, tag) {
+      return '<tr><td>' + name + '</td><td class="num">' + val + '</td><td class="num">' + pctSmart(hp) + '</td><td class="num">' + pctSmart(tp) + '</td><td>' + tag + '</td></tr>';
+    }
+    var oddP = TH.odd[s.odd] / TH.total, bigP = TH.big[s.big] / TH.total;
+    var zoneP = (TH.zone[s.zone] || 0) / TH.total, spanP = TH.span.counts[s.span - 5] / TH.total;
+    var acP = TH.ac[s.ac] / TH.total, conP = TH.consec[s.groups] / TH.total, tailP = TH.sametail[s.tails] / TH.total;
+    var rows =
+      row('和值', s.sum, HIST.sum[s.sum - 21] / N, TH.sum.counts[s.sum - 21] / TH.total, sumTag + ' <span class="hint">z = ' + (sumZ >= 0 ? '+' : '') + sumZ.toFixed(2) + '</span>') +
+      row('奇偶比（奇:偶）', s.odd + ':' + (6 - s.odd), HIST.odd[s.odd] / N, oddP, freqTag(oddP)) +
+      row('大小比（大:小）', s.big + ':' + (6 - s.big), HIST.big[s.big] / N, bigP, freqTag(bigP)) +
+      row('三区比（1–11 : 12–22 : 23–33）', s.zone, (HIST.zone[s.zone] || 0) / N, zoneP, freqTag(zoneP)) +
+      row('跨度（最大 − 最小）', s.span, HIST.span[s.span - 5] / N, spanP, freqTag(spanP)) +
+      row('AC 值', s.ac, HIST.ac[s.ac] / N, acP, freqTag(acP)) +
+      row('连号组数', s.groups + ' 组', HIST.consec[s.groups] / N, conP, freqTag(conP)) +
+      row('同尾组数', s.tails + ' 组', HIST.tail[s.tails] / N, tailP, freqTag(tailP));
+
+    // 与历史开奖比对（红球重合）
+    var redSet = {};
+    red.forEach(function (x) { redSet[x] = 1; });
+    var ov = [0, 0, 0, 0, 0, 0, 0];
+    for (i = 0; i < N; i++) {
+      var c = 0, dr = D[i].red;
+      for (k = 0; k < 6; k++) if (redSet[dr[k]]) c++;
+      ov[c]++;
+    }
+    var c33 = C(33, 6), ovRows = '', ge3 = 0, ge3e = 0;
+    for (k = 6; k >= 0; k--) {
+      var p = C(6, k) * C(27, 6 - k) / c33, e = N * p;
+      if (k >= 3) { ge3 += ov[k]; ge3e += e; }
+      ovRows += '<tr' + (k >= 3 ? ' style="background:var(--card2)"' : '') + '><td>' + (k === 6 ? '6 个（全中红球）' : k + ' 个') + '</td><td class="num">' + fmt(ov[k]) + ' 期</td><td class="num">' + e.toFixed(1) + ' 期</td></tr>';
+    }
+
+    // 所选号码的历史属性
+    var attrRows = '';
+    red.forEach(function (x) {
+      attrRows += '<tr><td><span class="badge red">' + pad2(x) + '</span></td><td>红球</td><td class="num">' + fmt(redCnt[x]) + '</td><td class="num">' + redOmit.cur[x] + '</td><td class="num">' + redOmit.mx[x] + '</td></tr>';
+    });
+    attrRows += '<tr><td><span class="badge blue">' + pad2(blue) + '</span></td><td>蓝球</td><td class="num">' + fmt(blueCnt[blue]) + '</td><td class="num">' + blueOmit.cur[blue] + '</td><td class="num">' + blueOmit.mx[blue] + '</td></tr>';
+
+    var pAny = anyProb(6, 0, 6, 1);
+    return '' +
+      '<div class="mp-sub">结构体检</div>' +
+      '<div class="table-wrap"><table class="tbl" id="mpTbl"><thead><tr><th>形态指标</th><th class="num">本注</th><th class="num">历史占比</th><th class="num">理论占比</th><th>判读</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="grid cols-2" style="margin-top:2px">' +
+        '<div><div class="mp-sub">与 ' + fmt(N) + ' 期开奖比对（红球重合）</div><div class="table-wrap"><table class="tbl" id="mpOvTbl"><thead><tr><th>重合个数</th><th class="num">历史期数</th><th class="num">理论期望期数</th></tr></thead><tbody>' + ovRows + '</tbody></table></div>' +
+          '<p class="note" style="margin:8px 0 0">历史上与该注红球重合 ≥3 个的有 <b>' + fmt(ge3) + '</b> 期（理论期望约 ' + ge3e.toFixed(1) + ' 期）——和任意随机一注的预期一样。</p></div>' +
+        '<div><div class="mp-sub">所选号码的历史属性</div><div class="table-wrap"><table class="tbl" id="mpAttrTbl"><thead><tr><th>号码</th><th>类型</th><th class="num">出现次数</th><th class="num">当前遗漏</th><th class="num">最大遗漏</th></tr></thead><tbody>' + attrRows + '</tbody></table></div></div>' +
+      '</div>' +
+      '<p class="note" style="margin-top:12px">以上只是对这注号码<b>结构特征</b>的描述，不是预测：单式 1 注 2 元，头奖概率仍是 1/17,721,088，任意奖概率约 ' + pct(pAny, 2) + '；不论和值大小、冷热号还是连号多少，任何一组号码在下一期出现的概率都相同。</p>';
+  }
+
+  /* ---------- 联动模式：整组（复式 / 胆拖）分析 ---------- */
+  var TH_REF = null;
+  function theoryRef() {
+    if (TH_REF) return TH_REF;
+    var t = TH.total, i;
+    function meanOf(arr, off) { var s = 0, c = 0; for (i = 0; i < arr.length; i++) { s += (i + off) * arr[i]; c += arr[i]; } return s / c; }
+    function modeOf(arr, off) {
+      var bi = 0, bv = -1;
+      for (i = 0; i < arr.length; i++) if (arr[i] > bv) { bv = arr[i]; bi = i; }
+      return { v: bi + off, p: bv / t };
+    }
+    var zk = '', zv = -1;
+    for (var k in TH.zone) if (TH.zone[k] > zv) { zv = TH.zone[k]; zk = k; }
+    TH_REF = {
+      spanMean: meanOf(TH.span.counts, 5), spanMode: modeOf(TH.span.counts, 5),
+      acMean: meanOf(TH.ac, 0), acMode: modeOf(TH.ac, 0),
+      conMean: meanOf(TH.consec, 0), conMode: modeOf(TH.consec, 0),
+      tailMean: meanOf(TH.sametail, 0), tailMode: modeOf(TH.sametail, 0),
+      oddMean: meanOf(TH.odd, 0), oddMode: modeOf(TH.odd, 0),
+      bigMean: meanOf(TH.big, 0), bigMode: modeOf(TH.big, 0),
+      zoneMode: { z: zk, p: zv / t }
+    };
+    return TH_REF;
+  }
+
+  // 对全部红球单注做全枚举，累计 8 项形态指标（只算数，不建对象，保持快）
+  function aggRedCombos(sp) {
+    var n = 0, sumT = 0, sumMin = 999, sumMax = 0;
+    var sums = new Int32Array(163), odds = new Int32Array(7), bigs = new Int32Array(7), spans = new Int32Array(28),
+      acs = new Int32Array(11), cons = new Int32Array(4), tails = new Int32Array(4), zones = {};
+    var z0T = 0, z1T = 0, z2T = 0;
+    var tailBuf = new Int32Array(10), diffBuf = new Int32Array(34), c6 = new Array(6);
+
+    function addSorted(c) {
+      var i, j, x, sum = 0, odd = 0, big = 0, z0 = 0, z1 = 0, z2 = 0;
+      for (i = 0; i < 6; i++) {
+        x = c[i]; sum += x;
+        if (x & 1) odd++;
+        if (x >= 17) big++;
+        if (x <= 11) z0++; else if (x <= 22) z1++; else z2++;
+      }
+      var groups = 0, run = 1;
+      for (i = 1; i < 6; i++) { if (c[i] === c[i - 1] + 1) run++; else { if (run >= 2) groups++; run = 1; } }
+      if (run >= 2) groups++;
+      for (i = 0; i < 10; i++) tailBuf[i] = 0;
+      for (i = 0; i < 6; i++) tailBuf[c[i] % 10]++;
+      var tg = 0;
+      for (i = 0; i < 10; i++) if (tailBuf[i] >= 2) tg++;
+      for (i = 1; i <= 33; i++) diffBuf[i] = 0;
+      var dc = 0;
+      for (i = 0; i < 5; i++) for (j = i + 1; j < 6; j++) { x = c[j] - c[i]; if (!diffBuf[x]) { diffBuf[x] = 1; dc++; } }
+      var ac = dc - 5, span = c[5] - c[0];
+      n++;
+      sums[sum - 21]++; odds[odd]++; bigs[big]++; spans[span - 5]++; acs[ac]++; cons[groups]++; tails[tg]++;
+      var zk = z0 + '-' + z1 + '-' + z2; zones[zk] = (zones[zk] || 0) + 1;
+      z0T += z0; z1T += z1; z2T += z2;
+      sumT += sum; if (sum < sumMin) sumMin = sum; if (sum > sumMax) sumMax = sum;
+    }
+
+    // 迭代生成 k-组合，onPick(arr, idx, k)
+    function iterate(arr, k, onPick) {
+      var len = arr.length, idx = [], i;
+      if (k <= 0) { onPick(arr, [], 0); return; }
+      if (k > len) return;
+      for (i = 0; i < k; i++) idx[i] = i;
+      while (true) {
+        onPick(arr, idx, k);
+        i = k - 1;
+        while (i >= 0 && idx[i] === len - k + i) i--;
+        if (i < 0) break;
+        idx[i]++;
+        for (var j = i + 1; j < k; j++) idx[j] = idx[j - 1] + 1;
+      }
+    }
+
+    if (sp.mode === 'complex') {
+      var red = myRed;
+      iterate(red, 6, function (arr, idx) {
+        for (var q = 0; q < 6; q++) c6[q] = arr[idx[q]];
+        addSorted(c6);
+      });
+    } else {
+      var dan = myDan, tuo = myTuo, m = 6 - sp.d, dn = dan.length;
+      iterate(tuo, m, function (arr, idx, k) {
+        var a = 0, b = 0, p = 0;
+        while (a < dn && b < k) {
+          if (dan[a] < arr[idx[b]]) c6[p++] = dan[a++]; else c6[p++] = arr[idx[b++]];
+        }
+        while (a < dn) c6[p++] = dan[a++];
+        while (b < k) c6[p++] = arr[idx[b++]];
+        addSorted(c6);
+      });
+    }
+
+    function st(arr, off) {
+      var tot = 0, s = 0, bi = 0, bv = -1, lo = -1, hi = -1, i, c;
+      for (i = 0; i < arr.length; i++) {
+        c = arr[i]; if (!c) continue;
+        tot += c; s += (i + off) * c;
+        if (c > bv) { bv = c; bi = i; }
+        if (lo < 0) lo = i + off; hi = i + off;
+      }
+      return { mean: s / tot, lo: lo, hi: hi, mode: bi + off, modeP: bv / tot };
+    }
+    var zk = '', zv = -1;
+    for (var z in zones) if (zones[z] > zv) { zv = zones[z]; zk = z; }
+    return {
+      n: n, sum: st(sums, 21), odd: st(odds, 0), big: st(bigs, 0), span: st(spans, 5), ac: st(acs, 0),
+      con: st(cons, 0), tail: st(tails, 0), zoneMode: zk, zoneP: zv / n, zoneMean: [z0T / n, z1T / n, z2T / n]
+    };
+  }
+
+  function buildLinkedHtml(sp) {
+    var R = theoryRef();
+    var A = aggRedCombos(sp), n = A.n;
+    var isDuo = sp.mode === 'dantuo';
+
+    // —— 整组概览（与计算器同口径）——
+    var kpis = [
+      { k: '整组注数', v: fmt(sp.bets) + ' 注', s: isDuo ? 'C(' + sp.t + ',' + (6 - sp.d) + ') × ' + sp.b : 'C(' + sp.r + ',6) × ' + sp.b },
+      { k: '投注金额', v: fmt(sp.cost) + ' 元', s: sp.cap ? '<span style="color:var(--red)">超过单张 20,000 元上限，需拆票</span>' : '每注 2 元' },
+      { k: '头奖概率', v: pct(sp.pTop, 4), s: '1 / ' + fmt(Math.round(1 / sp.pTop)) },
+      { k: '任意奖概率', v: pct(sp.pAny, 2), s: '至少中 1 注任意奖' },
+      { k: '税前期望奖金', v: sp.ev.toFixed(2) + ' 元', s: '每注 0.895 元 × ' + fmt(sp.bets) + ' 注' }
+    ];
+    var kpiHtml = '<div class="result-box">' + kpis.map(function (x) {
+      return '<div class="r"><div class="rk">' + x.k + '</div><div class="rv">' + x.v + '</div><div class="rk" style="margin-top:4px">' + x.s + '</div></div>';
+    }).join('') + '</div>';
+
+    // —— 整组结构体检 ——
+    function row(name, mean, range, mode, ref) {
+      return '<tr><td>' + name + '</td><td class="num">' + mean + '</td><td class="num">' + range + '</td><td class="num">' + mode + '</td><td class="num">' + ref + '</td></tr>';
+    }
+    var rows = '';
+    rows += row('和值', A.sum.mean.toFixed(1), A.sum.lo + '–' + A.sum.hi, A.sum.mode + '（' + pct(A.sum.modeP, 1) + '）', '均值 102');
+    rows += row('奇数个数（奇:偶）', A.odd.mean.toFixed(2) + ' 个', A.odd.lo + '–' + A.odd.hi + ' 个', A.odd.mode + ':' + (6 - A.odd.mode) + '（' + pct(A.odd.modeP, 1) + '）', '均值 ' + R.oddMean.toFixed(2));
+    rows += row('大号个数（大:小）', A.big.mean.toFixed(2) + ' 个', A.big.lo + '–' + A.big.hi + ' 个', A.big.mode + ':' + (6 - A.big.mode) + '（' + pct(A.big.modeP, 1) + '）', '均值 ' + R.bigMean.toFixed(2));
+    rows += row('三区比（一 : 二 : 三区）', A.zoneMean[0].toFixed(2) + ' / ' + A.zoneMean[1].toFixed(2) + ' / ' + A.zoneMean[2].toFixed(2), '—', A.zoneMode + '（' + pct(A.zoneP, 1) + '）', R.zoneMode.z + '（' + pct(R.zoneMode.p, 1) + '）');
+    rows += row('跨度（最大 − 最小）', A.span.mean.toFixed(1), A.span.lo + '–' + A.span.hi, A.span.mode + '（' + pct(A.span.modeP, 1) + '）', '均值 ' + R.spanMean.toFixed(2));
+    rows += row('AC 值', A.ac.mean.toFixed(2), A.ac.lo + '–' + A.ac.hi, A.ac.mode + '（' + pct(A.ac.modeP, 1) + '）', '均值 ' + R.acMean.toFixed(2));
+    rows += row('连号组数', A.con.mean.toFixed(2) + ' 组', A.con.lo + '–' + A.con.hi + ' 组', A.con.mode + ' 组（' + pct(A.con.modeP, 1) + '）', '均值 ' + R.conMean.toFixed(2) + ' 组');
+    rows += row('同尾组数', A.tail.mean.toFixed(2) + ' 组', A.tail.lo + '–' + A.tail.hi + ' 组', A.tail.mode + ' 组（' + pct(A.tail.modeP, 1) + '）', '均值 ' + R.tailMean.toFixed(2) + ' 组');
+
+    // —— 与历史开奖比对（整组单注最多命中红球数）——
+    var ov = [0, 0, 0, 0, 0, 0, 0], di, q;
+    if (isDuo) {
+      var dMask = {}, tMask = {};
+      myDan.forEach(function (x) { dMask[x] = 1; });
+      myTuo.forEach(function (x) { tMask[x] = 1; });
+      for (di = 0; di < N; di++) {
+        var dr = D[di].red, a = 0, k = 0;
+        for (q = 0; q < 6; q++) { if (dMask[dr[q]]) a++; else if (tMask[dr[q]]) k++; }
+        ov[a + Math.min(k, 6 - sp.d)]++;
+      }
+    } else {
+      var uMask = {};
+      myRed.forEach(function (x) { uMask[x] = 1; });
+      for (di = 0; di < N; di++) {
+        var dr2 = D[di].red, m = 0;
+        for (q = 0; q < 6; q++) if (uMask[dr2[q]]) m++;
+        ov[m]++;
+      }
+    }
+    var exp = [0, 0, 0, 0, 0, 0, 0], den = C(33, 6);
+    if (isDuo) {
+      for (var pa = 0; pa <= sp.d; pa++) for (var pb = 0; pb <= sp.t; pb++) {
+        var rest = 6 - pa - pb;
+        if (rest < 0 || rest > 33 - sp.d - sp.t) continue;
+        var w = C(sp.d, pa) * C(sp.t, pb) * C(33 - sp.d - sp.t, rest) * N / den;
+        exp[pa + Math.min(pb, 6 - sp.d)] += w;
+      }
+    } else {
+      for (var pm = 0; pm <= 6; pm++) exp[pm] = N * C(sp.r, pm) * C(33 - sp.r, 6 - pm) / den;
+    }
+    var ovRows = '', ge3 = 0, ge3e = 0;
+    for (var h = 6; h >= 0; h--) {
+      if (h >= 3) { ge3 += ov[h]; ge3e += exp[h]; }
+      ovRows += '<tr' + (h >= 3 ? ' style="background:var(--card2)"' : '') + '><td>' + (h === 6 ? '6 个（单注全中红球）' : h + ' 个') + '</td><td class="num">' + fmt(ov[h]) + ' 期</td><td class="num">' + exp[h].toFixed(1) + ' 期</td></tr>';
+    }
+
+    // —— 所选号码的历史属性 ——
+    var attrRows = '';
+    function attrRed(x, role) {
+      attrRows += '<tr><td><span class="badge red">' + pad2(x) + '</span></td><td>' + role + '</td><td class="num">' + fmt(redCnt[x]) + '</td><td class="num">' + redOmit.cur[x] + '</td><td class="num">' + redOmit.mx[x] + '</td></tr>';
+    }
+    if (isDuo) {
+      myDan.forEach(function (x) { attrRed(x, '红球 · 胆码'); });
+      myTuo.forEach(function (x) { attrRed(x, '红球 · 拖码'); });
+    } else {
+      myRed.forEach(function (x) { attrRed(x, '红球'); });
+    }
+    myBlues.forEach(function (x) {
+      attrRows += '<tr><td><span class="badge blue">' + pad2(x) + '</span></td><td>蓝球</td><td class="num">' + fmt(blueCnt[x]) + '</td><td class="num">' + blueOmit.cur[x] + '</td><td class="num">' + blueOmit.mx[x] + '</td></tr>';
+    });
+
+    var modeTxt = isDuo ? ('胆拖 ' + sp.d + ' 胆 ' + sp.t + ' 拖 + ' + sp.b + ' 蓝') : ('复式 ' + sp.r + ' 红 + ' + sp.b + ' 蓝');
+    return '' +
+      '<div class="mp-sub">整组概览 · ' + modeTxt + '（与「注数与概率计算器」同口径）</div>' + kpiHtml +
+      '<div class="mp-sub">整组结构体检（' + fmt(n) + ' 个红球组合全枚举）</div>' +
+      '<div class="table-wrap"><table class="tbl" id="mpGrpTbl"><thead><tr><th>形态指标</th><th class="num">整组均值</th><th class="num">整组范围</th><th class="num">本组最常见（占比）</th><th class="num">随机单注理论</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="note" style="margin:8px 0 0">整组 ' + fmt(sp.bets) + ' 注 = ' + fmt(n) + ' 个红球组合 × ' + sp.b + ' 个蓝球；蓝球不改变红球结构，所以结构体检对 ' + fmt(n) + ' 个红球组合各统计一次。整组均值与「随机单注理论」越接近，说明这组号在结构上越普通——偏离只是选号方式的自然结果，不会提高中奖概率。</p>' +
+      '<div class="grid cols-2" style="margin-top:2px">' +
+        '<div><div class="mp-sub">与 ' + fmt(N) + ' 期开奖比对（整组单注最多命中红球数）</div><div class="table-wrap"><table class="tbl" id="mpGrpOvTbl"><thead><tr><th>最多命中</th><th class="num">历史期数</th><th class="num">理论期望期数</th></tr></thead><tbody>' + ovRows + '</tbody></table></div>' +
+          '<p class="note" style="margin:8px 0 0">历史上整组里至少有一注命中 ≥3 个红球的有 <b>' + fmt(ge3) + '</b> 期（理论期望约 ' + ge3e.toFixed(1) + ' 期）。</p></div>' +
+        '<div><div class="mp-sub">所选号码的历史属性</div><div class="table-wrap"><table class="tbl" id="mpAttrTbl"><thead><tr><th>号码</th><th>类型</th><th class="num">出现次数</th><th class="num">当前遗漏</th><th class="num">最大遗漏</th></tr></thead><tbody>' + attrRows + '</tbody></table></div></div>' +
+      '</div>' +
+      '<p class="note" style="margin-top:12px">以上只是对这组号码<b>结构特征</b>的描述，不是预测：整组 ' + fmt(sp.bets) + ' 注每注 2 元，每注头奖概率仍是 1/17,721,088（整组至少中 1 注头奖的概率 ' + pct(sp.pTop, 4) + '，任意奖概率 ' + pct(sp.pAny, 2) + '）；号码结构偏大偏小、冷热与否，都不改变每期开奖的独立性。</p>';
+  }
+
+  function renderMyPick() {
+    var rg = $('#mpRedGrid'), bg = $('#mpBlueGrid');
+    if (!rg || !bg) return;
+    var sp = readCalcSpec();
+    var linked = myLinked, dantuo = linked && sp.mode === 'dantuo';
+    var maxB = linked ? sp.b : 1;
+
+    // 联动提示与胆拖角色条
+    $('#mpLinkHint').textContent = !linked ? '开启后按计算器的复式 / 胆拖与个数选号，分析整组号码'
+      : (sp.mode === 'complex' ? '已联动：复式 ' + sp.r + ' 红 + ' + sp.b + ' 蓝 → C(' + sp.r + ',6) × ' + sp.b + ' = ' + fmt(sp.bets) + ' 注'
+        : '已联动：胆拖 ' + sp.d + ' 胆 ' + sp.t + ' 拖 + ' + sp.b + ' 蓝 → C(' + sp.t + ',' + (6 - sp.d) + ') × ' + sp.b + ' = ' + fmt(sp.bets) + ' 注');
+    $('#mpRoleWrap').style.display = dantuo ? '' : 'none';
+    if (dantuo) {
+      $$('#mpRole button').forEach(function (b) { b.classList.toggle('active', b.dataset.role === myRole); });
+      if (myRole === 'dan') {
+        var leftD = sp.d - myDan.length;
+        $('#mpRoleHint').textContent = leftD > 0 ? '当前点击 → 胆码（还需 ' + leftD + ' 个，选满自动切到拖码）' : '胆码已满 ' + sp.d + '/' + sp.d + '，点「选拖码」继续；点已选胆码可移除';
+      } else {
+        var leftT = sp.t - myTuo.length;
+        $('#mpRoleHint').textContent = leftT > 0 ? '当前点击 → 拖码（还需 ' + leftT + ' 个）；点已选的胆码可移作拖码' : '拖码已满 ' + sp.t + '/' + sp.t + '；点已选号码可移除，点胆码可移作拖码';
+      }
+    }
+
+    // 号码格状态
+    $$('.pk', rg).forEach(function (b) {
+      var k = +b.dataset.k;
+      var isDan = dantuo && myDan.indexOf(k) >= 0;
+      var isOn = dantuo ? myTuo.indexOf(k) >= 0 : myRed.indexOf(k) >= 0;
+      b.classList.toggle('dan', isDan);
+      b.classList.toggle('on', isOn);
+    });
+    $$('.pk', bg).forEach(function (b) { b.classList.toggle('on', myBlues.indexOf(+b.dataset.k) >= 0); });
+
+    // 计数标签
+    if (!linked) {
+      $('#mpRedLab').innerHTML = '红球（01–33） · 已选 <b>' + myRed.length + '</b> / 6';
+      $('#mpBlueLab').innerHTML = '蓝球（01–16） · 已选 <b>' + myBlues.length + '</b> / 1';
+    } else if (sp.mode === 'complex') {
+      $('#mpRedLab').innerHTML = '红球（01–33） · 复式选 <b>' + myRed.length + '</b> / ' + sp.r + ' 个（从这 ' + sp.r + ' 个里任选 6 个 → C(' + sp.r + ',6) = ' + fmt(sp.redCombos) + ' 个红球组合）';
+      $('#mpBlueLab').innerHTML = '蓝球（01–16） · 复式选 <b>' + myBlues.length + '</b> / ' + sp.b + ' 个';
+    } else {
+      $('#mpRedLab').innerHTML = '红球（01–33） · 胆码 <b>' + myDan.length + '</b> / ' + sp.d + ' · 拖码 <b>' + myTuo.length + '</b> / ' + sp.t + '（每注 = 全部胆码 + 从拖码里选 ' + (6 - sp.d) + ' 个）';
+      $('#mpBlueLab').innerHTML = '蓝球（01–16） · 选 <b>' + myBlues.length + '</b> / ' + sp.b + ' 个';
+    }
+    $('#mpRandom').textContent = linked ? '随机填满' : '随机填一注';
+
+    // 是否选满
+    var done, needs = [];
+    if (!linked) {
+      done = myRed.length === 6 && myBlues.length === 1;
+      if (myRed.length < 6) needs.push((6 - myRed.length) + ' 个红球');
+      if (myBlues.length < 1) needs.push('1 个蓝球');
+    } else if (sp.mode === 'complex') {
+      done = myRed.length === sp.r && myBlues.length === sp.b;
+      if (myRed.length < sp.r) needs.push((sp.r - myRed.length) + ' 个红球');
+      if (myBlues.length < sp.b) needs.push((sp.b - myBlues.length) + ' 个蓝球');
+    } else {
+      done = myDan.length === sp.d && myTuo.length === sp.t && myBlues.length === sp.b;
+      if (myDan.length < sp.d) needs.push((sp.d - myDan.length) + ' 个胆码');
+      if (myTuo.length < sp.t) needs.push((sp.t - myTuo.length) + ' 个拖码');
+      if (myBlues.length < sp.b) needs.push((sp.b - myBlues.length) + ' 个蓝球');
+    }
+    var status;
+    if (myMsg) status = myMsg;
+    else if (!linked) status = '已选 ' + myRed.length + '/6 红、' + myBlues.length + '/1 蓝' + (done ? ' · 分析已生成' : ' · 选满后自动生成分析');
+    else if (sp.mode === 'complex') status = '联动中：复式 ' + sp.r + ' 红 ' + sp.b + ' 蓝 · 已选 ' + myRed.length + '/' + sp.r + ' 红、' + myBlues.length + '/' + sp.b + ' 蓝' + (done ? ' · 分析已生成' : '');
+    else status = '联动中：胆拖 ' + sp.d + ' 胆 ' + sp.t + ' 拖 ' + sp.b + ' 蓝 · 已选 ' + myDan.length + '/' + sp.d + ' 胆、' + myTuo.length + '/' + sp.t + ' 拖、' + myBlues.length + '/' + sp.b + ' 蓝' + (done ? ' · 分析已生成' : '');
+    $('#mpStatus').textContent = status;
+
+    var out = $('#mpOut');
+    if (!done) {
+      out.innerHTML = '<div class="mp-empty">还差 ' + needs.join('、') + ' —— 选满后这里会自动生成' + (linked ? '这组号码' : '这注号码') + '的分析。</div>';
+      return;
+    }
+    if (!linked) {
+      out.innerHTML = buildMyPickHtml(myRed.slice(), myBlues[0]);
+      applyTips('mpTbl'); applyTips('mpOvTbl'); applyTips('mpAttrTbl');
+    } else {
+      out.innerHTML = buildLinkedHtml(sp);
+      applyTips('mpGrpTbl'); applyTips('mpGrpOvTbl'); applyTips('mpAttrTbl');
+    }
+  }
+
+  function initMyPick() {
+    var rg = $('#mpRedGrid'), bg = $('#mpBlueGrid');
+    if (!rg || !bg) return;
+    if (!rg.children.length) {
+      var h = '', i;
+      for (i = 1; i <= 33; i++) h += '<button type="button" class="pk" data-k="' + i + '">' + pad2(i) + '</button>';
+      rg.innerHTML = h;
+      h = '';
+      for (i = 1; i <= 16; i++) h += '<button type="button" class="pk" data-k="' + i + '">' + pad2(i) + '</button>';
+      bg.innerHTML = h;
+    }
+    $('#mpLink').checked = myLinked;
+    $('#mpLink').onchange = function () {
+      myLinked = this.checked;
+      try { localStorage.setItem('ssq-mp-link', myLinked ? '1' : '0'); } catch (e) { }
+      if (!myLinked && (myDan.length || myTuo.length)) myRed = mpSort(mpUniq(myRed.concat(myDan, myTuo)));
+      myMsg = '';
+      var sp = normalizeMySel();
+      if (myLinked && sp.mode === 'dantuo') myRole = myDan.length < sp.d ? 'dan' : 'tuo';
+      renderMyPick();
+    };
+    $$('#mpRole button').forEach(function (b) {
+      b.onclick = function () { myRole = b.dataset.role; myMsg = ''; renderMyPick(); };
+    });
+    rg.onclick = function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.pk') : null;
+      if (!b) return;
+      var k = parseInt(b.dataset.k, 10), sp = readCalcSpec();
+      if (myLinked && sp.mode === 'dantuo') {
+        var inD = myDan.indexOf(k), inT = myTuo.indexOf(k);
+        if (myRole === 'dan') {
+          if (inD >= 0) { myDan.splice(inD, 1); myMsg = ''; }
+          else if (inT >= 0) {
+            if (myDan.length >= sp.d) myMsg = '胆码已选满 ' + sp.d + ' 个，先在胆码里点掉一个';
+            else { myTuo.splice(inT, 1); myDan = mpSort(myDan.concat(k)); myMsg = ''; }
+          } else if (myDan.length >= sp.d) myMsg = '胆码已选满 ' + sp.d + ' 个，点「选拖码」继续选拖码';
+          else { myDan = mpSort(myDan.concat(k)); myMsg = ''; }
+        } else {
+          if (inT >= 0) { myTuo.splice(inT, 1); myMsg = ''; }
+          else if (inD >= 0) {
+            if (myTuo.length >= sp.t) myMsg = '拖码已选满 ' + sp.t + ' 个，先在拖码里点掉一个';
+            else { myDan.splice(inD, 1); myTuo = mpSort(myTuo.concat(k)); myMsg = ''; }
+          } else if (myTuo.length >= sp.t) myMsg = '拖码已选满 ' + sp.t + ' 个，先点掉一个再选新的';
+          else { myTuo = mpSort(myTuo.concat(k)); myMsg = ''; }
+        }
+        if (!myMsg) {
+          if (myDan.length >= sp.d && myTuo.length < sp.t) myRole = 'tuo';
+          else if (myTuo.length >= sp.t && myDan.length < sp.d) myRole = 'dan';
+        }
+        renderMyPick();
+        return;
+      }
+      var cap = myLinked ? sp.r : 6;
+      var idx = myRed.indexOf(k);
+      if (idx >= 0) { myRed.splice(idx, 1); myMsg = ''; }
+      else if (myRed.length >= cap) myMsg = '红球已选满 ' + cap + ' 个，先点掉一个再选新的';
+      else { myRed = mpSort(myRed.concat(k)); myMsg = ''; }
+      renderMyPick();
+    };
+    bg.onclick = function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.pk') : null;
+      if (!b) return;
+      var k = parseInt(b.dataset.k, 10), sp = readCalcSpec();
+      var cap = myLinked ? sp.b : 1;
+      var idx = myBlues.indexOf(k);
+      if (idx >= 0) { myBlues.splice(idx, 1); myMsg = ''; }
+      else if (cap === 1) { myBlues = [k]; myMsg = ''; }
+      else if (myBlues.length >= cap) myMsg = '蓝球已选满 ' + cap + ' 个，先点掉一个再选新的';
+      else { myBlues = mpSort(myBlues.concat(k)); myMsg = ''; }
+      renderMyPick();
+    };
+    $('#mpClear').onclick = function () {
+      myRed = []; myDan = []; myTuo = []; myBlues = []; myMsg = '';
+      if (myLinked && readCalcSpec().mode === 'dantuo') myRole = 'dan';
+      renderMyPick();
+    };
+    $('#mpRandom').onclick = function () {
+      var sp = readCalcSpec();
+      var reds = mpShuffled(33), blues = mpShuffled(16).slice(0, myLinked ? sp.b : 1);
+      if (!myLinked) {
+        myRed = mpSort(reds.slice(0, 6)); myDan = []; myTuo = [];
+      } else if (sp.mode === 'complex') {
+        myRed = mpSort(reds.slice(0, sp.r)); myDan = []; myTuo = [];
+      } else {
+        myRed = []; myDan = mpSort(reds.slice(0, sp.d)); myTuo = mpSort(reds.slice(sp.d, sp.d + sp.t)); myRole = 'tuo';
+      }
+      myBlues = mpSort(blues); myMsg = '';
+      renderMyPick();
+    };
+    normalizeMySel();
+    renderMyPick();
+  }
+
+  // 计算器设置变化时，若已开启联动则同步刷新自选号码分析
+  function syncMyPickIfLinked() {
+    if (!myLinked) return;
+    myMsg = '';
+    var sp = normalizeMySel();
+    if (sp.mode === 'dantuo') {
+      if (myDan.length < sp.d) myRole = 'dan';
+      else if (myTuo.length < sp.t) myRole = 'tuo';
+    }
+    renderMyPick();
+  }
+
+  function renderPicker() {
+    var L = D[N - 1];
+    var lastPlays = [], copyTimer = null;
+
+    function loadPickOpts() {
+      try {
+        var o = JSON.parse(localStorage.getItem('ssq-pick-opts') || 'null');
+        if (!o) return;
+        if (['1', '5', '10', '20'].indexOf(String(o.count)) >= 0) $('#pickCount').value = String(o.count);
+        if (typeof o.uniq === 'boolean') $('#pickUnique').checked = o.uniq;
+        if (typeof o.smart === 'boolean') $('#pickSmart').checked = o.smart;
+        if (typeof o.exclude === 'boolean') $('#pickExclude').checked = o.exclude;
+      } catch (e) { }
+    }
+
+    function savePickOpts() {
+      try {
+        localStorage.setItem('ssq-pick-opts', JSON.stringify({
+          count: parseInt($('#pickCount').value, 10) || 5,
+          uniq: $('#pickUnique').checked,
+          smart: $('#pickSmart').checked,
+          exclude: $('#pickExclude').checked
+        }));
+      } catch (e) { }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+        } catch (e) { }
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function doCopy() {
+      if (!lastPlays.length) return;
+      var txt = lastPlays.map(function (p, i) {
+        return '#' + (i + 1) + ' ' + p.red.map(pad2).join(' ') + ' + ' + pad2(p.blue);
+      }).join('\n');
+      copyText(txt).then(function (ok) {
+        var btn = $('#pickCopy');
+        btn.textContent = ok ? '已复制 ✓' : '复制失败';
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { btn.textContent = '复制号码'; copyTimer = null; }, 1600);
+      });
+    }
+
+    function analyzePlay(idx) {
+      var p = lastPlays[idx];
+      if (!p) return;
+      if (myLinked) {
+        myLinked = false;
+        var lk = $('#mpLink');
+        if (lk) lk.checked = false;
+        try { localStorage.setItem('ssq-mp-link', '0'); } catch (e) { }
+      }
+      myRed = mpSort(p.red.slice());
+      myDan = []; myTuo = [];
+      myBlues = [p.blue];
+      myRole = 'dan';
+      myMsg = '已载入机选第 #' + (idx + 1) + ' 注';
+      normalizeMySel();
+      renderMyPick();
+      var card = $('#mpCard');
+      if (card) {
+        var y = card.getBoundingClientRect().top + window.pageYOffset - 64;
+        window.scrollTo(0, Math.max(0, y));
+      }
+    }
+
+    function doPick() {
+      var n = parseInt($('#pickCount').value, 10) || 5;
+      var ex = $('#pickExclude').checked;
+      var uniq = $('#pickUnique').checked;
+      var smart = $('#pickSmart').checked;
+      savePickOpts();
+      var exSet = {};
+      if (ex) L.red.forEach(function (x) { exSet[x] = 1; });
+      var res = smart ? smartPick(n, exSet, uniq) : pickBatch(n, exSet, uniq);
+      var smartOn = smart && res.smart;
+      lastPlays = res.plays;
+      if (copyTimer) { clearTimeout(copyTimer); copyTimer = null; }
+      $('#pickCopy').textContent = '复制号码';
+      var html = '';
+      res.plays.forEach(function (p, i) {
+        var tag = '';
+        if (smartOn && p.score != null) {
+          tag = '<span class="smart-tag" data-tip="综合分 = 8 项红球形态指标（和值、奇偶、大小、三区、跨度、AC、连号、同尾）各自理论占比相乘再 × 10⁹ 取整（典型度指数，越高越接近理论典型形态；没有满分制，也不是中奖概率）。本注综合分排名第 ' + fmt(p.rank) + '。只描述结构，不改变头奖概率 1/17,721,088。">综合分 ' + p.score + '</span>';
+        }
+        var act = '<button class="pick-act" type="button" data-idx="' + i + '" title="把这一注送入下方「自选号码分析」">分析</button>';
+        html += '<div class="pick-item"><span class="idx">#' + (i + 1) + '</span>' + ballsHtml(p.red, p.blue, true) + tag + act + '</div>';
+      });
+      $('#pickResult').innerHTML = html;
+      var rTxt = res.maxRed === 1 ? '同批红球互不重复' : '同批红球每号最多出现 ' + res.maxRed + ' 次（' + (n * 6) + ' 个球位 / ' + res.poolSize + ' 个可用红号）';
+      var bTxt = res.maxBlue === 1 ? '蓝球互不重复' : '蓝球每号最多出现 ' + res.maxBlue + ' 次';
+      var info;
+      if (smartOn) {
+        if (n === 1) {
+          info = '综合指标优秀 · 1 注（2 元）· 红球取自全枚举 1,107,568 种组合中综合分最高一档（当前可用 ' + res.topAvail + ' 个并列）· 蓝球等概率随机 · 头奖概率 1/17,721,088';
+        } else if (!uniq) {
+          info = '综合指标优秀 · ' + n + ' 注（' + (n * 2) + ' 元）· 每注独立取自当前可用的最高综合分一档 · 蓝球等概率随机 · 注与注之间允许重号 · 头奖概率 1/17,721,088';
+        } else {
+          info = '综合指标优秀 · ' + n + ' 注（' + (n * 2) + ' 元）· 每注从当前可用的高分候选中按得分优先选取（同批去重下错开红球）· 结果按综合分从高到低排列，分数越高越靠前 · 蓝球等概率随机 · 头奖概率 1/17,721,088 · ' + rTxt + ' · ' + bTxt + ' · 整注不重复';
+        }
+      } else if (!uniq) {
+        info = '各注独立随机 · ' + n + ' 注（' + (n * 2) + ' 元）· 注与注之间允许重号（与线下机选一致）';
+      } else {
+        info = '同批去重 · ' + n + ' 注（' + (n * 2) + ' 元）· ' + rTxt + ' · ' + bTxt + ' · 整注不重复';
+      }
+      $('#pickInfo').textContent = info;
+      $('#pickWarn').style.display = smartOn ? 'inline-flex' : 'none';
+      $('#pickHint').textContent = smartOn ? '综合指标优秀 · 蓝球随机 · 每注 2 元' : 'crypto 真随机 · 每注 2 元';
+    }
+    loadPickOpts();
+    $('#pickBtn').onclick = doPick;
+    $('#pickCopy').onclick = doCopy;
+    $('#pickResult').onclick = function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.pick-act') : null;
+      if (!btn) return;
+      analyzePlay(parseInt(btn.getAttribute('data-idx'), 10));
+    };
+    ['pickCount', 'pickExclude', 'pickUnique', 'pickSmart'].forEach(function (id) {
+      $('#' + id).onchange = doPick;
+    });
+    if (!$('#pickResult').innerHTML) doPick();
+
+    // 计算器事件
+    $$('#calcMode button').forEach(function (btn) {
+      btn.onclick = function () {
+        $$('#calcMode button').forEach(function (x) { x.classList.remove('active'); });
+        btn.classList.add('active');
+        calcMode = btn.dataset.mode;
+        $$('[data-calc]').forEach(function (el) { el.style.display = el.dataset.calc === calcMode ? '' : 'none'; });
+        renderCalc();
+        if (myLinked) myRole = 'dan';
+        syncMyPickIfLinked();
+      };
+    });
+    ['calcR', 'calcD', 'calcT', 'calcB'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.oninput = function () { renderCalc(); syncMyPickIfLinked(); };
+    });
+    renderCalc();
+    initMyPick();
+
+    // 回测
+    var bt = runBacktest();
+    var rows = bt.map(function (x) {
+      return '<tr><td>' + x.name + '</td><td class="num">' + x.mean.toFixed(3) + '</td><td class="num">' + pct(x.ge3, 2) + '</td><td class="num">' + pct(x.ge4, 3) + '</td><td class="num">' + (x.diff >= 0 ? '+' : '') + x.diff.toFixed(3) + '</td></tr>';
+    }).join('');
+    var thMean = 6 * 6 / 33, th3 = 63928 / 1107568, th4 = 5428 / 1107568;
+    $('#btTbl').innerHTML = '<thead><tr><th>策略（每期选 6 个红球）</th><th class="num">平均命中红球</th><th class="num">命中 ≥3 个占比</th><th class="num">命中 ≥4 个占比</th><th class="num">与理论均值之差</th></tr></thead><tbody>' +
+      rows +
+      '<tr style="background:var(--card2)"><td><b>理论值（等概率随机）</b></td><td class="num"><b>' + thMean.toFixed(3) + '</b></td><td class="num"><b>' + pct(th3, 2) + '</b></td><td class="num"><b>' + pct(th4, 3) + '</b></td><td class="num">0</td></tr></tbody>';
+    applyTips('btTbl');
+    $('#btNote').innerHTML = '<b>怎么看这张表：</b>4 种策略的平均命中红球都在 ' + thMean.toFixed(2) + ' 附近（抽样标准误约 ±0.02），命中 ≥3 个、≥4 个的比例也与理论值（' + pct(th3, 2) + ' / ' + pct(th4, 3) + '）一致——<b>热号、冷号、追遗漏都不比随机更好</b>。这是因为每期开奖独立，过去的出现次数与下一期毫无关系；表里的细小差异只是随机波动。';
+  }
+
+  function runBacktest() {
+    var names = ['追热号（近 50 期）', '追冷号（近 50 期）', '追遗漏（遗漏最大）', '随机（固定种子）'];
+    var acc = names.map(function () { return { hits: 0, n: 0, ge3: 0, ge4: 0 }; });
+    var rng = mulberry32(20261224);
+    function shuffledPick(rand) {
+      var pool = [];
+      for (var k = 1; k <= 33; k++) pool.push(k);
+      for (var i = 0; i < 6; i++) {
+        var j = i + Math.floor(rand() * (pool.length - i));
+        var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+      }
+      return pool.slice(0, 6).sort(function (a, b) { return a - b; });
+    }
+    for (var i = 50; i < N; i++) {
+      var cnt = new Array(34).fill(0);
+      for (var j = i - 50; j < i; j++) D[j].red.forEach(function (x) { cnt[x]++; });
+      var nums = [];
+      for (var k = 1; k <= 33; k++) nums.push(k);
+      var hot = nums.slice().sort(function (a, b) { return cnt[b] - cnt[a] || a - b; }).slice(0, 6);
+      var cold = nums.slice().sort(function (a, b) { return cnt[a] - cnt[b] || a - b; }).slice(0, 6);
+      var om = [];
+      for (k = 1; k <= 33; k++) {
+        var g = 0;
+        for (var q = i - 1; q >= 0; q--) { if (D[q].red.indexOf(k) >= 0) break; g++; }
+        om.push([k, g]);
+      }
+      om.sort(function (a, b) { return b[1] - a[1] || a[0] - b[0]; });
+      var oms = om.slice(0, 6).map(function (x) { return x[0]; }).sort(function (a, b) { return a - b; });
+      var rnd = shuffledPick(rng);
+      var actual = {};
+      D[i].red.forEach(function (x) { actual[x] = 1; });
+      [hot, cold, oms, rnd].forEach(function (p, si) {
+        var h = p.filter(function (x) { return actual[x]; }).length;
+        acc[si].hits += h; acc[si].n++;
+        if (h >= 3) acc[si].ge3++;
+        if (h >= 4) acc[si].ge4++;
+      });
+    }
+    var thMean = 6 * 6 / 33;
+    return acc.map(function (a, i) {
+      return { name: names[i], mean: a.hits / a.n, ge3: a.ge3 / a.n, ge4: a.ge4 / a.n, diff: a.hits / a.n - thMean };
+    });
+  }
+
+  /* ============================================================
+   *  8. 交互：Tab 切换 / 主题
+   * ============================================================ */
+  var renderers = { overview: renderOverview, numbers: renderNumbers, shapes: renderShapes, random: renderRandom, picker: renderPicker };
+
+  function renderActive() {
+    disposeCharts();
+    renderers[currentTab]();
+    requestAnimationFrame(function () { charts.forEach(function (c) { c.resize(); }); });
+  }
+
+  function switchTab(tab, fromHash) {
+    if (!renderers[tab]) tab = 'overview';
+    if (tab === currentTab && fromHash) return;
+    currentTab = tab;
+    $$('#tabs button').forEach(function (x) { x.classList.toggle('active', x.dataset.tab === tab); });
+    $$('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + tab); });
+    renderActive();
+    if (!fromHash) { try { location.hash = tab; } catch (e) { } }
+  }
+  $$('#tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () { switchTab(btn.dataset.tab, false); });
+  });
+  window.addEventListener('hashchange', function () { switchTab(location.hash.replace('#', ''), true); });
+
+  $('#themeBtn').addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('ssq-theme', next); } catch (e) { }
+    $('#themeBtn').textContent = next === 'dark' ? '☀️ 浅色' : '🌙 深色';
+    renderActive();
+  });
+
+  window.addEventListener('resize', function () { charts.forEach(function (c) { c.resize(); }); });
+
+  /* ============================================================
+   *  8.5 悬浮说明（tooltip）：表头 th / 卡片标题 h3 带 data-tip 即生效
+   *      悬停 0.4 秒后淡入；移开后 0.15 秒再淡出（这段时间内移回同一元素则不消失）
+   *      淡入淡出由 JS 逐帧改写内联 opacity 实现——个别内嵌 WebView 会把 CSS transition
+   *      冻结在起始帧（opacity 永远停在 0），用定时器驱动才能保证各环境都正常显隐
+   *      点击 / 键盘聚焦立即淡入
+   * ============================================================ */
+  (function initTips() {
+    var box = document.getElementById('tipBox');
+    if (!box) return;
+    var HOVER_DELAY = 400;   // 悬停多久后出现
+    var HIDE_DELAY = 150;    // 移开后多久开始淡出
+    var FADE_MS = 150;       // 淡入 / 淡出时长
+    var timer = null, hideTimer = null, fadeTimer = null, fadeSeq = 0, curEl = null;
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    function clearHideTimer() { if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; } }
+    function stopFade() { fadeSeq++; if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; } }
+    function fadeTo(target, ms, done) {
+      stopFade();
+      var seq = fadeSeq;
+      var from = parseFloat(box.style.opacity);
+      if (isNaN(from)) from = 0;
+      if (from === target) { box.style.opacity = target; if (done) done(); return; }
+      var steps = Math.max(1, Math.round(ms / 20));
+      var i = 0;
+      (function step() {
+        if (seq !== fadeSeq) return;
+        i++;
+        var p = i / steps;
+        var e = p * p * (3 - 2 * p);   // smoothstep 缓动
+        box.style.opacity = (from + (target - from) * e).toFixed(3);
+        if (i < steps) fadeTimer = setTimeout(step, ms / steps);
+        else { fadeTimer = null; box.style.opacity = target; if (done) done(); }
+      })();
+    }
+    function fadeIn() { box.classList.add('show'); fadeTo(1, FADE_MS); }
+    function fadeOut() { fadeTo(0, FADE_MS, function () { box.classList.remove('show'); }); }
+    function place(el) {
+      var t = el.getAttribute('data-tip');
+      if (!t) return;
+      var title = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      box.innerHTML = '<b></b><span></span>';
+      box.firstChild.textContent = title;
+      box.lastChild.textContent = t;
+      var r = el.getBoundingClientRect();
+      var bw = box.offsetWidth, bh = box.offsetHeight;
+      var x = r.left + r.width / 2 - bw / 2;
+      x = Math.max(8, Math.min(window.innerWidth - bw - 8, x));
+      var y = r.bottom + 8;
+      if (y + bh > window.innerHeight - 8) y = Math.max(8, r.top - bh - 8);
+      box.style.left = Math.round(x) + 'px';
+      box.style.top = Math.round(y) + 'px';
+      if (!box.classList.contains('show')) box.style.opacity = 0;
+      fadeIn();
+    }
+    function show(el) { clearTimer(); clearHideTimer(); curEl = el; place(el); }
+    function hide() {
+      clearTimer(); clearHideTimer(); curEl = null;
+      if (box.classList.contains('show')) fadeOut();
+    }
+    function scheduleHide() {
+      clearTimer(); clearHideTimer();
+      hideTimer = setTimeout(function () {
+        hideTimer = null; curEl = null;
+        if (box.classList.contains('show')) fadeOut();
+      }, HIDE_DELAY);
+    }
+    function hover(el) {
+      if (el === curEl) { clearHideTimer(); return; }
+      clearTimer(); clearHideTimer();
+      curEl = el;
+      if (box.classList.contains('show')) fadeOut();
+      timer = setTimeout(function () { timer = null; if (curEl === el) place(el); }, HOVER_DELAY);
+    }
+    document.addEventListener('mouseover', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (el) hover(el);
+      else if (box.classList.contains('show')) { if (!hideTimer) scheduleHide(); }
+      else { clearTimer(); clearHideTimer(); curEl = null; }
+    });
+    document.addEventListener('mouseout', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (el && (!e.relatedTarget || !el.contains(e.relatedTarget))) {
+        if (box.classList.contains('show')) scheduleHide();
+        else { clearTimer(); clearHideTimer(); curEl = null; }
+      }
+    });
+    document.addEventListener('focusin', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (el && !(el.tagName === 'TH' && el.classList.contains('sortable'))) show(el);
+    });
+    document.addEventListener('focusout', function () { hide(); });
+    document.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      // 可排序表头：点击用于排序，不弹出说明气泡（悬停仍可看说明）
+      if (el && el.tagName === 'TH' && el.classList.contains('sortable')) { hide(); return; }
+      if (el) show(el); else hide();
+    });
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+  })();
+
+  /* ============================================================
+   *  9. 启动
+   * ============================================================ */
+  function boot() {
+    var saved = 'light';
+    try { saved = localStorage.getItem('ssq-theme') || 'light'; } catch (e) { }
+    document.documentElement.dataset.theme = saved;
+    $('#themeBtn').textContent = saved === 'dark' ? '☀️ 浅色' : '🌙 深色';
+    $('#headSub').textContent = '历史开奖数据分析 · 概率与随机性检验 · 数据来自中国福彩网，' + fmt(N) + ' 期';
+    $('#pillRange').textContent = D[0].code + '（' + D[0].date + '）→ ' + D[N - 1].code + '（' + D[N - 1].date + '）';
+    var initial = location.hash.replace('#', '');
+    if (!renderers[initial]) initial = 'overview';
+    switchTab(initial, false);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
