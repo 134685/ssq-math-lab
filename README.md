@@ -15,7 +15,7 @@
 | --- | --- |
 | `双色球数学实验室.html` | **交付版**：单文件离线看板（约 1.6 MB） |
 | `index.html` | 开发版：外链 `assets/echarts.min.js` 与 `data/*.js`，改代码改这个 |
-| `scripts/fetch_ssq.py` | 抓取中国福彩网双色球开奖公告 → 清洗校验 → `data/ssq_history.json` + `data/ssq_data.js` |
+| `scripts/fetch_ssq.py` | 抓取双色球开奖数据 → 清洗校验 → `data/ssq_history.json` + `data/ssq_data.js`（官方接口优先，海外环境被 403 时自动切换 500 网备用源） |
 | `scripts/update_data.py` | **增量更新**：抓最新开奖并合并到完整历史，校验后自动重新打包单文件 |
 | `一键更新数据.bat` | Windows 一键更新入口：双击即可抓数据、合并、重建看板 |
 | `.github/workflows/update-data.yml` | GitHub Actions 定时更新：开奖日自动抓数据、提交并部署 GitHub Pages |
@@ -36,18 +36,17 @@
 python scripts/update_data.py
 ```
 
-脚本会从中国福彩网抓取最新开奖，以本地完整历史为底按期号合并（即使接口某次只返回部分数据也不会丢失旧历史），校验后更新 `data/ssq_history.json`、`data/ssq_data.js`，并自动重新打包 `双色球数学实验室.html`。理论分布是一次性穷举，不需要重跑 `build_theory.py`。
+脚本会从中国福彩网抓取最新开奖（官方接口优先，若被拦截则自动切换 500 网最近 30 期备用源），以本地完整历史为底按期号合并（即使接口某次只返回部分数据也不会丢失旧历史），校验后更新 `data/ssq_history.json`、`data/ssq_data.js`，并自动重新打包 `双色球数学实验室.html`。理论分布是一次性穷举，不需要重跑 `build_theory.py`。
 
 ### GitHub Actions 自动更新
 
 仓库已包含 `.github/workflows/update-data.yml`：
 
 - 在双色球开奖日（周二、周四、周日）北京时间 21:40 / 22:40 自动运行，也支持手动 `workflow_dispatch`；
-- 运行 `python scripts/update_data.py` 抓取并合并最新数据；
+- 运行 `python scripts/update_data.py` 抓取并合并最新数据（GitHub 海外 Runner 访问官方接口返回 403 时，自动改用 500 网备用源）；
 - 有新数据时自动提交 `data/` 与单文件看板；
-- 自动部署到 GitHub Pages，打开 Pages 地址即可看到最新数据。
-
-> 首次推送工作流时 GitHub Pages 可能需要在仓库 `Settings → Pages` 中将 Source 设为 **GitHub Actions**（工作流里已尝试自动启用）。
+- 自动部署到 GitHub Pages，打开 <https://134685.github.io/ssq-math-lab/> 即可看到最新数据；
+- 即使抓取失败也会先用现有数据完成 Pages 部署，并在末尾把运行标记为失败，方便在 Actions 页面看到告警。
 
 ## 看板 5 个页签
 

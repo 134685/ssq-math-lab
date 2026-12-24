@@ -285,12 +285,12 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
     <!-- ======================= 号码分布 ======================= -->
     <section class="tab-panel" id="tab-numbers">
       <div class="card">
-        <div class="card-head"><h3 data-tip="01–33 每个红球号码在全部 2,105 期里出现的次数。理论期望 = 期数 × 6/33 ≈ 382.7 次/号，灰色带为 95% 波动范围（约 ±1.96σ）；金色柱表示超出该范围的号码——全部 33 个号里偶尔出现 1–2 个金色柱属于正常的随机波动。">红球出现次数（1–33）</h3><span class="hint" id="redHint"></span></div>
+        <div class="card-head"><h3 data-tip="01–33 每个红球号码在全部历史期里出现的次数。理论期望 = 期数 × 6/33 ≈ 382.7 次/号，灰色带为 95% 波动范围（约 ±1.96σ）；金色柱表示超出该范围的号码——全部 33 个号里偶尔出现 1–2 个金色柱属于正常的随机波动。">红球出现次数（1–33）</h3><span class="hint" id="redHint"></span></div>
         <div class="chart" id="chRedFreq" style="height:360px"></div>
       </div>
       <div class="grid cols-2">
         <div class="card">
-          <div class="card-head"><h3 data-tip="01–16 每个蓝球号码在全部 2,105 期里出现的次数。理论期望 = 期数 × 1/16 ≈ 131.6 次/号，灰色带为 95% 波动范围（约 ±1.96σ）；金色柱表示超出该范围的号码。">蓝球出现次数（1–16）</h3><span class="hint" id="blueHint"></span></div>
+          <div class="card-head"><h3 data-tip="01–16 每个蓝球号码在全部历史期里出现的次数。理论期望 = 期数 × 1/16 ≈ 131.6 次/号，灰色带为 95% 波动范围（约 ±1.96σ）；金色柱表示超出该范围的号码。">蓝球出现次数（1–16）</h3><span class="hint" id="blueHint"></span></div>
           <div class="chart" id="chBlueFreq" style="height:320px"></div>
         </div>
         <div class="card">
@@ -680,7 +680,7 @@ window.SSQ_THEORY = {"total":1107568,"sum":{"min":21,"counts":[1,1,2,3,5,7,11,14
     ],
     mpGrpOvTbl: [
       '每一期开奖里，整组所有红球单注中「命中最多的那一注」与开奖红球重合了几个（0–6）。复式 r 红 = 所选 r 个号里开出了几个；胆拖 = 胆码命中数 + min(拖码命中数, 6−d)。',
-      '全部 2,105 期开奖里，最多命中数等于该值的期数。',
+      '全部历史开奖里，最多命中数等于该值的期数。',
       '按组合数精确算出的期望期数（总期数 × 概率）：复式为 C(r,m)·C(33−r,6−m)/C(33,6)；胆拖把 胆码命中 a 个、拖码命中 k 个 的超几何概率按 h = a + min(k, 6−d) 合并。'
     ]
   };
