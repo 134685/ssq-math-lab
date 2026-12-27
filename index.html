@@ -449,8 +449,17 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
 
       <div class="card" id="consCard">
         <div class="card-head">
-          <h3 data-tip="横向共识选号：用最近 N 期统计 8 项红球形态众数，枚举全部 1,107,568 种红球组合，按「形态匹配数 → 样本期内出现次数」取前 K 组候选；再横向统计 1–33 每个红球在这 K 组里出现的次数（共识票数），按「共识票数 → 样本期内出现次数」排出共识池；最后从共识池里枚举 6 码组合，按共识票和、形态匹配、样本期内出现次数排序取前几注。回测显示它接近随机水平，不提高中奖概率；蓝球不参与，需另选，每个蓝球概率仍是 1/16。">共识选号：横向投票</h3>
+          <h3 data-tip="横向共识选号：用最近 N 期统计所选指标（默认 3 项等权：大小比、跨度、连号组数）的形态众数，枚举全部 1,107,568 种红球组合，按「形态匹配数 → 样本期内出现次数」取前 K 组候选；再横向统计 1–33 每个红球在这 K 组里出现的次数（共识票数），按「共识票数 → 样本期内出现次数」排出共识池；最后从共识池里枚举 6 码组合，按共识票和、形态匹配、样本期内出现次数排序取前几注。可切换「2026贴合（3项）」或「全部8项」对照；所有方案都只是样本期内的拟合，不提高中奖概率；蓝球不参与，需另选，每个蓝球概率仍是 1/16。">共识选号：横向投票</h3>
           <span class="hint">最近窗口 → 前 K 组候选 → 横向计票 → 共识池组号</span>
+        </div>
+        <div class="row" style="align-items:center;gap:8px 12px;margin-bottom:10px">
+          <span class="hint" style="color:var(--text);font-weight:600">指标方案</span>
+          <div class="seg sm" id="consPreset" role="group" aria-label="共识选号指标方案">
+            <button type="button" data-mask="84" class="active">稳健默认（3项）</button>
+            <button type="button" data-mask="133">2026贴合（3项）</button>
+            <button type="button" data-mask="255">全部8项</button>
+          </div>
+          <span class="hint" id="consPresetDesc"></span>
         </div>
         <div class="row">
           <div class="field"><label for="consWin">样本窗口（期）</label><input type="number" id="consWin" min="20" max="100" step="5" value="50"></div>
@@ -462,7 +471,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
         </div>
         <div class="hint" id="consInfo" style="margin:12px 0 0"></div>
         <div id="consOut"></div>
-        <p class="note" style="margin-top:12px">这是按“多组推荐横向看高频号码”思路做的共识选号模块：先取最近窗口的前 K 组候选，再统计每个红球在候选里出现的票数。回测中，共识核心单注平均命中约 1.09 个红球，和随机单注基准 1.091 接近，<b>不能提高中奖概率</b>；共识池只用于缩短候选范围。蓝球需单独选择，每个蓝球每期概率仍为 1/16。</p>
+        <p class="note" style="margin-top:12px">默认指标方案为「大小比 + 跨度 + 连号组数」3 项等权（2021–2026 全样本回测中平均10注最高红 1.662，高于全部8项的 1.616；2026 年内排第 36/256）。「2026贴合」为「和值 + 大小比 + 同尾组数」，仅在该年样本内排第 1，在 2021–2025 仅排 103/256，只作实验对照。所有方案都只是历史样本拟合，<b>不能提高中奖概率</b>；共识池只用于缩短候选范围。蓝球需单独选择，每个蓝球每期概率仍为 1/16。</p>
       </div>
 
       <div class="card">
@@ -1601,17 +1610,31 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
   }
 
   /* ---------- 横向共识选号 ----------
-   * 1. 用最近 winN 期统计 8 项红球形态众数（并列众数全部计入）
+   * 指标方案（mask 位序）：bit0 和值、bit1 奇偶比、bit2 大小比、bit3 三区比、
+   * bit4 跨度、bit5 AC值、bit6 连号组数、bit7 同尾组数；各项等权（命中一项计 1 分）。
+   * 默认 mask=84：大小比 + 跨度 + 连号组数（3项，2021–2026 全样本回测最优）；
+   * 实验预设 mask=133：和值 + 大小比 + 同尾组数（2026 年内样本拟合最优）；
+   * mask=255：全部8项（原默认，保留作对照）。
+   * 1. 用最近 winN 期统计所选指标的红球形态众数（并列众数全部计入）
    * 2. 枚举 1,107,568 种红球组合，按「形态匹配数 → 窗口热度」取前 topK 组候选
    * 3. 横向统计每个红球在 topK 组里出现的票数，按「票数 → 窗口热度」排成共识池
    * 4. 从共识池枚举 6 码组合，按「共识票和 → 形态匹配 → 窗口热度」取前 ticketN 注
-   * 蓝球不参与；回测显示整体接近随机基线，不提高中奖概率。
+   * 蓝球不参与；所有指标方案都只是样本期内拟合，不提高中奖概率。
    * ------------------------------------------------------------ */
-  function buildConsensus(winN, topK, poolN, ticketN) {
+  var CONS_FEATURES = ['和值', '奇偶比', '大小比', '三区比', '跨度', 'AC值', '连号组数', '同尾组数'];
+  var CONS_PRESETS = {
+    84: { desc: '大小比 + 跨度 + 连号组数 · 3项等权（2021–2026 全样本与 2021–2025 筛选段均第 1）' },
+    133: { desc: '和值 + 大小比 + 同尾组数 · 3项等权（仅 2026 年内排第 1，2021–2025 排 103/256）' },
+    255: { desc: '全部 8 项等权（原默认，保留作对照；2021–2026 全样本排 193/256）' }
+  };
+  function buildConsensus(winN, topK, poolN, ticketN, mask) {
     winN = clamp(Math.floor(winN) || 50, 20, Math.min(100, N));
     topK = clamp(Math.floor(topK) || 20, 10, Math.min(40, topK > 40 ? 40 : 40));
     poolN = clamp(Math.floor(poolN) || 10, 8, 12);
     ticketN = clamp(Math.floor(ticketN) || 3, 1, 20);
+    mask = (typeof mask === 'number' && mask >= 0 && mask <= 255) ? (mask & 255) : 84;
+    var indLabels = [];
+    for (var fi = 0; fi < 8; fi++) if ((mask >> fi) & 1) indLabels.push(CONS_FEATURES[fi]);
     var start = N - winN, i;
     var sumCnt = new Uint16Array(184), oddCnt = new Uint16Array(7), bigCnt = new Uint16Array(7);
     var spanCnt = new Uint16Array(33), acCnt = new Uint16Array(12), groupCnt = new Uint16Array(5), tailCnt = new Uint16Array(5);
@@ -1635,6 +1658,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
     for (zk in zoneCnt) if (zoneCnt[zk] > zMax) zMax = zoneCnt[zk];
     var zoneOK = {};
     for (zk in zoneCnt) if (zoneCnt[zk] === zMax) zoneOK[zk] = 1;
+    var uSum = (mask & 1) ? 1 : 0, uOdd = (mask & 2) ? 1 : 0, uBig = (mask & 4) ? 1 : 0;
+    var uZone = (mask & 8) ? 1 : 0, uSpan = (mask & 16) ? 1 : 0, uAc = (mask & 32) ? 1 : 0;
+    var uGroup = (mask & 64) ? 1 : 0, uTail = (mask & 128) ? 1 : 0;
     var top = [];
     var diffSeen = new Int32Array(33), stamp = 0, tc = new Int32Array(10);
     for (var a = 1; a <= 28; a++) for (var b = a + 1; b <= 29; b++) for (var c = b + 1; c <= 30; c++)
@@ -1675,8 +1701,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
         if (diffSeen[f - e] !== stamp) { diffSeen[f - e] = stamp; distinct++; }
         var ac = distinct - 5;
         var zoneStr = z0 + '-' + z1 + '-' + z2;
-        var m = okSum[sum] + okOdd[odd] + okBig[big] + (zoneOK[zoneStr] ? 1 : 0)
-              + okSpan[f - a] + okAc[ac] + okGroup[g] + okTail[tails];
+        var m = uSum * okSum[sum] + uOdd * okOdd[odd] + uBig * okBig[big] + uZone * (zoneOK[zoneStr] ? 1 : 0)
+              + uSpan * okSpan[f - a] + uAc * okAc[ac] + uGroup * okGroup[g] + uTail * okTail[tails];
         var heat = redCnt[a] + redCnt[b] + redCnt[c] + redCnt[d] + redCnt[e] + redCnt[f];
         if (top.length >= topK) {
           var last = top[top.length - 1];
@@ -1697,8 +1723,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
     function pick6(from, cur) {
       if (cur.length === 6) {
         var r = cur.slice().sort(function (x, y) { return x - y; }), sh = shapeOf(r);
-        var mm = okSum[sh.sum] + okOdd[sh.odd] + okBig[sh.big] + (zoneOK[sh.zone] ? 1 : 0)
-               + okSpan[sh.span] + okAc[sh.ac] + okGroup[sh.groups] + okTail[sh.tails];
+        var mm = uSum * okSum[sh.sum] + uOdd * okOdd[sh.odd] + uBig * okBig[sh.big] + uZone * (zoneOK[sh.zone] ? 1 : 0)
+               + uSpan * okSpan[sh.span] + uAc * okAc[sh.ac] + uGroup * okGroup[sh.groups] + uTail * okTail[sh.tails];
         var hh = 0, vv = 0;
         r.forEach(function (x) { hh += redCnt[x]; vv += cons[x]; });
         combos.push({ r: r, votes: vv, match: mm, heat: hh });
@@ -1716,6 +1742,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
     });
     return {
       winN: winN, topK: topK, poolN: poolN, ticketN: ticketN,
+      mask: mask, indLabels: indLabels, indCount: indLabels.length,
       startCode: D[start].code, endCode: D[N - 1].code,
       top: top, pool: pool, core: pool.slice(0, 6), cons: cons, redCnt: redCnt,
       tickets: combos.slice(0, ticketN)
@@ -2463,7 +2490,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
 
     // 横向共识选号
     function renderConsensusResult(res) {
-      $('#consInfo').textContent = '窗口 ' + res.startCode + '–' + res.endCode + '（最近 ' + res.winN + ' 期）→ 前 ' + res.topK + ' 组候选横向计票 → 共识池 ' + res.poolN + ' 码 → 生成 ' + res.tickets.length + ' 注红球（面向下一期待开奖，蓝球另选）';
+      $('#consInfo').textContent = '指标：' + res.indLabels.join(' + ') + '（' + res.indCount + ' 项等权） · 窗口 ' + res.startCode + '–' + res.endCode + '（最近 ' + res.winN + ' 期）→ 前 ' + res.topK + ' 组候选横向计票 → 共识池 ' + res.poolN + ' 码 → 生成 ' + res.tickets.length + ' 注红球（面向下一期待开奖，蓝球另选）';
       var poolHtml = res.pool.map(function (x, idx) {
         return '<div class="pick-item"><span class="idx">' + (idx + 1) + '.</span>' +
           ballsHtml([x], null, true) +
@@ -2473,13 +2500,23 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
       var tkHtml = res.tickets.map(function (t, idx) {
         return '<div class="pick-item"><span class="idx">#' + (idx + 1) + '.</span>' + ballsHtml(t.r, null, true) +
           '<span class="smart-tag">共识票和 ' + t.votes + '</span>' +
-          '<span class="hint">形态 ' + t.match + '/8 · 6码近 ' + res.winN + ' 期共出现 ' + t.heat + ' 次</span></div>';
+          '<span class="hint" data-tip="分子为当前 ' + res.indCount + ' 项指标中命中的项数，分母为所选指标总数（等权）。">形态 ' + t.match + '/' + res.indCount + ' · 6码近 ' + res.winN + ' 期共出现 ' + t.heat + ' 次</span></div>';
       }).join('');
       $('#consOut').innerHTML =
         '<div class="mp-lab">共识池（按横向票数排序；前 6 码为核心单注）</div>' +
         '<div class="cons-pool">' + poolHtml + '</div>' +
         '<div class="mp-lab">从共识池生成的推荐组合（红球；蓝球需另选）</div>' +
         '<div class="pick-list cons-tickets" style="grid-template-columns:repeat(auto-fill,minmax(430px,1fr));margin-top:4px">' + tkHtml + '</div>';
+    }
+    function currentConsMask() {
+      var btn = $('#consPreset button.active');
+      var m = btn ? parseInt(btn.dataset.mask, 10) : 84;
+      return (m >= 0 && m <= 255) ? m : 84;
+    }
+    function updateConsPresetHint() {
+      var m = currentConsMask();
+      var p = CONS_PRESETS[m];
+      $('#consPresetDesc').textContent = p ? p.desc : '';
     }
     function doConsensus(withBusy) {
       var winN = clamp(parseInt($('#consWin').value, 10) || 50, 20, Math.min(100, N));
@@ -2488,8 +2525,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
       var ticketN = clamp(parseInt($('#consTickets').value, 10) || 3, 1, 20);
       $('#consWin').value = winN; $('#consK').value = topK; $('#consPool').value = poolN; $('#consTickets').value = ticketN;
       if (poolN > topK) { poolN = Math.min(12, topK); $('#consPool').value = poolN; }
+      var mask = currentConsMask();
       var run = function () {
-        var res = buildConsensus(winN, topK, poolN, ticketN);
+        var res = buildConsensus(winN, topK, poolN, ticketN, mask);
         consLastTickets = res.tickets.map(function (t) { return t.r.slice(); });
         renderConsensusResult(res);
       };
@@ -2502,6 +2540,14 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--sub);fon
       }
     }
     var consTimer = null;
+    $$('#consPreset button').forEach(function (btn) {
+      btn.onclick = function () {
+        $$('#consPreset button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        updateConsPresetHint();
+        doConsensus(true);
+      };
+    });
+    updateConsPresetHint();
     $('#consBtn').onclick = function () { doConsensus(true); };
     $('#consCopy').onclick = function () {
       if (!consLastTickets.length) return;
